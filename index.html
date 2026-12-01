@@ -471,9 +471,110 @@ html.festive-theme-active #festive-bottom-scene .festive-snowman-wrap {
     }
 }
 
+/* Festive snow-rim & winter-shimmer effects on class period boxes */
+html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"] {
+    position: relative;
+}
+
+html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 10px;
+    right: 10px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 2;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath d='M0,5 C24,1 48,1 74,4 C100,7 124,1 152,3 C180,5 206,1 228,3 C234,4 238,3 240,5 L240,7 C218,10 192,6 166,8 C138,11 112,6 84,9 C54,11 26,6 0,7 Z' fill='rgba(186,230,253,0.34)'/%3E%3Cpath d='M0,4 C26,0 52,1 78,3.5 C104,6 126,0.5 154,2.5 C182,4.5 208,0.5 230,2.5 C235,3.5 238,2.5 240,4 L240,5.5 C216,7.5 190,4 162,5.8 C134,7.5 108,4 80,6 C50,7.8 24,4 0,5.5 Z' fill='rgba(248,250,252,0.82)'/%3E%3C/svg%3E");
+}
+
+html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, 0.10) 48%, rgba(253, 230, 138, 0.08) 54%, transparent 72%);
+    background-size: 240% 100%;
+    background-position: 140% 0;
+    opacity: 0;
+    transition: opacity 260ms ease, background-position 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    pointer-events: none;
+    z-index: 2;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 8' preserveAspectRatio='none'%3E%3Cpath d='M0,2.5 C16,0 32,0.5 48,2.5 C64,4.5 80,0.5 98,2 C116,3.5 128,1 140,2.5 L140,4.5 C124,6.5 108,3.5 90,5 C72,6.5 54,3.5 36,5 C18,6.5 8,3.5 0,4.5 Z' fill='rgba(248,250,252,0.68)'/%3E%3C/svg%3E");
+}
+
+html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.18) 49%, rgba(253, 230, 138, 0.12) 56%, transparent 74%);
+    background-size: 240% 100%;
+    background-position: 145% 0;
+    opacity: 0;
+    transition: opacity 220ms ease, background-position 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.festive-theme-active #current-class-card::before,
+html.festive-theme-active #next-class-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 7px;
+    pointer-events: none;
+    z-index: 2;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 10' preserveAspectRatio='none'%3E%3Cpath d='M0,3 C28,0 54,1 82,3.5 C110,6 136,0.5 166,2.5 C196,4.5 224,1 248,3 C254,3.5 258,3 260,3.5 L260,5.5 C234,8 206,4 176,6 C146,8 118,4 88,6.5 C58,8.5 28,4.5 0,6 Z' fill='rgba(248,250,252,0.56)'/%3E%3C/svg%3E");
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover {
+        transform: translateY(-1px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -12px rgba(186, 230, 253, 0.24);
+    }
+    html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover::after {
+        opacity: 1;
+        background-position: -40% 0;
+    }
+    html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]:hover {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 20px -8px rgba(186, 230, 253, 0.28);
+    }
+    html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]:hover::after {
+        opacity: 1;
+        background-position: -45% 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html.festive-theme-active #festive-bottom-scene .festive-snowman-wrap {
         animation: none;
+    }
+    html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover {
+        transform: none;
+    }
+    html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::after,
+    html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]::after {
+        transition: none;
     }
 }
     </style>
