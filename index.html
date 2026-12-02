@@ -730,6 +730,26 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-grow space-y-6 relative z-10 pb-28 sm:pb-32">
 
+        <!-- Legacy APK Upgrade Notice (Shown ONLY inside old Android APK < v1.1.0 without built-in auto-updater) -->
+        <div id="legacy-apk-update-banner" class="hidden lg-panel bg-[#11161F] border border-amber-500/40 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                <i class="fa-solid fa-circle-arrow-up text-amber-400 text-base shrink-0 mt-0.5 sm:mt-0"></i>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <span class="font-semibold text-amber-300">มีแอป Smart Schedule เวอร์ชันใหม่ (v1.1.0)</span>
+                    <span class="text-slate-300"> — รองรับไอคอนใหม่, Widget ตรงเวลา และอัปเดตอัตโนมัติในตัว (ลงทับครั้งเดียว ข้อมูลไม่หาย)</span>
+                </p>
+            </div>
+            <div class="flex items-center justify-end gap-2 shrink-0">
+                <a href="https://github.com/flyingtoasts/my-uni-schedule/releases/latest" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#090C11] font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-download"></i>
+                    <span>ดาวน์โหลด APK ใหม่</span>
+                </a>
+                <button type="button" onclick="dismissLegacyApkBanner()" title="ปิดการแจ้งเตือนนี้ชั่วคราว" class="w-7 h-7 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-400 hover:text-slate-200 flex items-center justify-center text-xs shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
         <!-- Live Status Cards Grid (2 Columns) -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Left Card: Current Class -->
@@ -4943,6 +4963,34 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             document.addEventListener('DOMContentLoaded', initWaterDropletLighting);
         } else {
             initWaterDropletLighting();
+        }
+
+        function dismissLegacyApkBanner() {
+            const banner = document.getElementById('legacy-apk-update-banner');
+            if (banner) banner.classList.add('hidden');
+            try { sessionStorage.setItem('smart_schedule_legacy_apk_dismissed', '1'); } catch (_) {}
+        }
+
+        function initLegacyApkUpdateBanner() {
+            const banner = document.getElementById('legacy-apk-update-banner');
+            if (!banner || typeof window.WidgetBridge !== 'object' || window.WidgetBridge === null) return;
+            try {
+                if (sessionStorage.getItem('smart_schedule_legacy_apk_dismissed') === '1') return;
+            } catch (_) {}
+            let apkVersionCode = 1;
+            try {
+                if (typeof window.WidgetBridge.getAppVersionCode === 'function') {
+                    apkVersionCode = Number(window.WidgetBridge.getAppVersionCode()) || 1;
+                }
+            } catch (_) {}
+            if (apkVersionCode < 2) {
+                banner.classList.remove('hidden');
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initLegacyApkUpdateBanner);
+        } else {
+            initLegacyApkUpdateBanner();
         }
 
         let lastBottomNavKey = '';
