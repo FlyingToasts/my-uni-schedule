@@ -735,12 +735,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             <div class="flex items-start sm:items-center gap-2.5 min-w-0">
                 <i class="fa-solid fa-circle-arrow-up text-amber-400 text-base shrink-0 mt-0.5 sm:mt-0"></i>
                 <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                    <span class="font-semibold text-amber-300">มีแอป Smart Schedule เวอร์ชันใหม่ (v1.1.0)</span>
+                    <span class="font-semibold text-amber-300">มีแอป Smart Schedule เวอร์ชันใหม่ <span id="legacy-apk-version-label">(v1.1.1)</span></span>
                     <span class="text-slate-300"> — รองรับไอคอนใหม่, Widget ตรงเวลา และอัปเดตอัตโนมัติในตัว (ลงทับครั้งเดียว ข้อมูลไม่หาย)</span>
                 </p>
             </div>
             <div class="flex items-center justify-end gap-2 shrink-0">
-                <a href="https://github.com/flyingtoasts/my-uni-schedule/releases/latest" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#090C11] font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap">
+                <a href="https://github.com/flyingtoasts/my-uni-schedule/releases/latest" rel="noopener noreferrer" class="no-underline px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#090C11] font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-download"></i>
                     <span>ดาวน์โหลด APK ใหม่</span>
                 </a>
@@ -4985,6 +4985,19 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             } catch (_) {}
             if (apkVersionCode < 2) {
                 banner.classList.remove('hidden');
+                if (typeof fetch === 'function') {
+                    fetch('https://api.github.com/repos/flyingtoasts/my-uni-schedule/releases/latest', {
+                        headers: { Accept: 'application/vnd.github+json' }
+                    })
+                        .then(res => (res && res.ok ? res.json() : null))
+                        .then(data => {
+                            const tag = data && typeof data.tag_name === 'string' ? data.tag_name.trim() : '';
+                            if (!tag) return;
+                            const label = document.getElementById('legacy-apk-version-label');
+                            if (label) label.textContent = `(${tag})`;
+                        })
+                        .catch(() => {});
+                }
             }
         }
         if (document.readyState === 'loading') {
