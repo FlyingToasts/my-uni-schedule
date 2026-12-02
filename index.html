@@ -565,6 +565,57 @@ html.festive-theme-active #next-class-card::before {
     }
 }
 
+/* Festive randomized button peeker gimmick */
+html.festive-theme-active #festive-peeker-layer {
+    position: fixed;
+    top: -120px;
+    left: -120px;
+    width: 58px;
+    height: 42px;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    z-index: 35;
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+@media (min-width: 640px) {
+    html.festive-theme-active #festive-peeker-layer {
+        width: 66px;
+        height: 48px;
+    }
+}
+
+html.festive-theme-active #festive-peeker-layer.is-visible {
+    opacity: 1;
+}
+
+html.festive-theme-active #festive-peeker-layer .festive-peeker-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 50% 85%;
+    will-change: transform;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+    transform: translateY(108%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, -4deg));
+    transition: transform 420ms cubic-bezier(0.34, 1.42, 0.64, 1);
+}
+
+html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
+    transform: translateY(2%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
+    animation: festivePeekerIdle 1.8s ease-in-out 420ms infinite;
+}
+
+@keyframes festivePeekerIdle {
+    0%, 100% {
+        transform: translateY(2%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
+    }
+    50% {
+        transform: translateY(-2%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html.festive-theme-active #festive-bottom-scene .festive-snowman-wrap {
         animation: none;
@@ -574,6 +625,13 @@ html.festive-theme-active #next-class-card::before {
     }
     html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::after,
     html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]::after {
+        transition: none;
+    }
+    html.festive-theme-active #festive-peeker-layer {
+        display: none;
+    }
+    html.festive-theme-active #festive-peeker-layer .festive-peeker-img {
+        animation: none;
         transition: none;
     }
 }
@@ -9127,6 +9185,8 @@ function renderAccessoryInline(widget, ui) {
     const HTML_CLASS = 'festive-theme-active';
     const CANVAS_ID = 'festive-bg-canvas';
     const SCENE_ID = 'festive-bottom-scene';
+    const PEEKER_ID = 'festive-peeker-layer';
+    const PEEKER_SRC = 'festive-peeker.png?v=1.4.7';
     const MAX_DPR = 2;
     const MAX_SNOW = 72;
     const MAX_SPARKS = 240;
@@ -9136,6 +9196,12 @@ function renderAccessoryInline(widget, ui) {
     let canvas = null;
     let ctx = null;
     let bottomScene = null;
+    let peekerEl = null;
+    let peekerTarget = null;
+    let lastPeekerTarget = null;
+    let peekerTimer = 0;
+    let peekerHideTimer = 0;
+    let peekerShowTimer = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -9417,14 +9483,20 @@ function renderAccessoryInline(widget, ui) {
         resizeTimer = setTimeout(() => {
             resizeTimer = 0;
             updateCanvasSize();
+            if (peekerTarget && !positionPeekerOverTarget(peekerTarget)) {
+                hidePeekerNow(true);
+            }
         }, 120);
     }
 
     function handleVisibilityChange() {
         if (document.hidden) {
             stopLoop();
+            clearPeekerTimers();
+            hidePeekerNow(false);
         } else if (active && !(motionQuery && motionQuery.matches)) {
             startLoop();
+            scheduleNextPeek(randRange(2200, 3800));
         }
     }
 
@@ -9433,8 +9505,213 @@ function renderAccessoryInline(widget, ui) {
             stopLoop();
             if (ctx) ctx.clearRect(0, 0, width, height);
             clearSparkPool();
+            clearPeekerTimers();
+            hidePeekerNow(false);
         } else if (active && !document.hidden) {
             startLoop();
+            scheduleNextPeek(randRange(2200, 3800));
+        }
+    }
+
+    function createPeekerLayer() {
+        const layer = document.createElement('div');
+        layer.id = PEEKER_ID;
+        layer.setAttribute('aria-hidden', 'true');
+        const img = document.createElement('img');
+        img.className = 'festive-peeker-img';
+        img.src = PEEKER_SRC;
+        img.alt = '';
+        img.setAttribute('decoding', 'async');
+        img.setAttribute('loading', 'lazy');
+        layer.appendChild(img);
+        return layer;
+    }
+
+    function clearPeekerTimers() {
+        if (peekerTimer) {
+            clearTimeout(peekerTimer);
+            peekerTimer = 0;
+        }
+        if (peekerHideTimer) {
+            clearTimeout(peekerHideTimer);
+            peekerHideTimer = 0;
+        }
+        if (peekerShowTimer) {
+            clearTimeout(peekerShowTimer);
+            peekerShowTimer = 0;
+        }
+    }
+
+    function hasOpenModal() {
+        if (typeof document.querySelectorAll !== 'function') return false;
+        const modals = document.querySelectorAll('div[id$="-modal"]');
+        for (let i = 0; i < modals.length; i++) {
+            if (modals[i].classList && !modals[i].classList.contains('hidden')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function getHeaderBottom() {
+        const header = typeof document.querySelector === 'function' ? document.querySelector('header') : null;
+        if (!header || typeof header.getBoundingClientRect !== 'function') return 56;
+        const r = header.getBoundingClientRect();
+        return r && typeof r.bottom === 'number' ? r.bottom : 56;
+    }
+
+    function getEligiblePeekButtons() {
+        if (typeof document.querySelectorAll !== 'function') return [];
+        const vw = window.innerWidth || document.documentElement.clientWidth || 320;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 480;
+        const minTop = getHeaderBottom() + 50;
+        const maxBottom = vh - 86;
+        const allBtns = document.querySelectorAll('button');
+        const eligible = [];
+
+        for (let i = 0; i < allBtns.length; i++) {
+            const btn = allBtns[i];
+            if (!btn || btn.disabled) continue;
+            if (btn.offsetParent === null) continue;
+            if (typeof btn.closest === 'function') {
+                if (btn.closest('#liquid-bottom-dock') || btn.closest('header') || btn.closest('nav') || btn.closest('div[id$="-modal"]')) {
+                    continue;
+                }
+            }
+            if (typeof btn.getBoundingClientRect !== 'function') continue;
+            const rect = btn.getBoundingClientRect();
+            if (!rect || rect.width < 56 || rect.height < 26) continue;
+            if (rect.top < minTop || rect.bottom > maxBottom) continue;
+            if (rect.left < 8 || rect.right > vw - 8) continue;
+            eligible.push(btn);
+        }
+        return eligible;
+    }
+
+    function positionPeekerOverTarget(btn) {
+        if (!peekerEl || !btn || typeof btn.getBoundingClientRect !== 'function') return false;
+        const vw = window.innerWidth || document.documentElement.clientWidth || 320;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 480;
+        const rect = btn.getBoundingClientRect();
+        if (!rect || rect.width < 56 || rect.height < 26) return false;
+        if (rect.top < getHeaderBottom() + 48 || rect.bottom > vh - 82 || rect.left < 4 || rect.right > vw - 4) {
+            return false;
+        }
+        const boxW = vw >= 640 ? 66 : 58;
+        const boxH = vw >= 640 ? 48 : 42;
+        const offsetRatio = peekerEl._offsetRatio !== undefined ? peekerEl._offsetRatio : 0.5;
+        const rawLeft = rect.left + (rect.width - boxW) * offsetRatio;
+        const clampedLeft = Math.max(8, Math.min(vw - boxW - 8, rawLeft));
+        peekerEl.style.top = Math.round(rect.top - boxH + 3) + 'px';
+        peekerEl.style.left = Math.round(clampedLeft) + 'px';
+        return true;
+    }
+
+    function scheduleNextPeek(delayMs) {
+        if (destroyed || !active) return;
+        if (peekerTimer) {
+            clearTimeout(peekerTimer);
+            peekerTimer = 0;
+        }
+        peekerTimer = setTimeout(() => {
+            peekerTimer = 0;
+            triggerPeek();
+        }, delayMs);
+    }
+
+    function hidePeekerNow(scheduleNext) {
+        if (peekerHideTimer) {
+            clearTimeout(peekerHideTimer);
+            peekerHideTimer = 0;
+        }
+        if (peekerShowTimer) {
+            clearTimeout(peekerShowTimer);
+            peekerShowTimer = 0;
+        }
+        peekerTarget = null;
+        if (peekerEl && peekerEl.classList) {
+            peekerEl.classList.remove('is-peeking');
+            peekerHideTimer = setTimeout(() => {
+                peekerHideTimer = 0;
+                if (peekerEl && peekerEl.classList && !peekerTarget) {
+                    peekerEl.classList.remove('is-visible');
+                }
+            }, 430);
+        }
+        if (scheduleNext && active && !destroyed && !document.hidden && !(motionQuery && motionQuery.matches)) {
+            scheduleNextPeek(randRange(4800, 9500));
+        }
+    }
+
+    function triggerPeek() {
+        if (destroyed || !active || !peekerEl) return;
+        if (document.hidden || (motionQuery && motionQuery.matches) || hasOpenModal()) {
+            scheduleNextPeek(randRange(2500, 4500));
+            return;
+        }
+
+        const candidates = getEligiblePeekButtons();
+        if (candidates.length === 0) {
+            scheduleNextPeek(randRange(3000, 5000));
+            return;
+        }
+
+        let pool = candidates;
+        if (candidates.length > 1 && lastPeekerTarget) {
+            const filtered = candidates.filter(b => b !== lastPeekerTarget);
+            if (filtered.length > 0) pool = filtered;
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        peekerTarget = chosen;
+        lastPeekerTarget = chosen;
+
+        const flip = Math.random() < 0.5 ? 1 : -1;
+        const tilt = randRange(-4, 4).toFixed(1) + 'deg';
+        peekerEl._offsetRatio = randRange(0.18, 0.82);
+        if (typeof peekerEl.style.setProperty === 'function') {
+            peekerEl.style.setProperty('--peek-flip', String(flip));
+            peekerEl.style.setProperty('--peek-tilt', tilt);
+        }
+
+        if (!positionPeekerOverTarget(chosen)) {
+            peekerTarget = null;
+            scheduleNextPeek(randRange(2800, 4600));
+            return;
+        }
+
+        if (peekerHideTimer) {
+            clearTimeout(peekerHideTimer);
+            peekerHideTimer = 0;
+        }
+        if (peekerEl.classList) {
+            peekerEl.classList.remove('is-peeking');
+            peekerEl.classList.add('is-visible');
+        }
+        peekerShowTimer = setTimeout(() => {
+            peekerShowTimer = 0;
+            if (!destroyed && active && peekerEl && peekerTarget && peekerEl.classList) {
+                peekerEl.classList.add('is-peeking');
+            }
+        }, 20);
+
+        const holdDuration = randRange(2200, 3400);
+        if (peekerTimer) {
+            clearTimeout(peekerTimer);
+        }
+        peekerTimer = setTimeout(() => {
+            peekerTimer = 0;
+            hidePeekerNow(true);
+        }, holdDuration);
+    }
+
+    function handlePeekerScroll() {
+        if (!active || destroyed || !peekerTarget) return;
+        if (!positionPeekerOverTarget(peekerTarget)) {
+            if (peekerTimer) {
+                clearTimeout(peekerTimer);
+                peekerTimer = 0;
+            }
+            hidePeekerNow(true);
         }
     }
 
@@ -9547,6 +9824,12 @@ function renderAccessoryInline(widget, ui) {
             }
         }
 
+        peekerEl = document.getElementById(PEEKER_ID);
+        if (!peekerEl) {
+            peekerEl = createPeekerLayer();
+            document.body.appendChild(peekerEl);
+        }
+
         ctx = canvas.getContext('2d', { alpha: true });
         if (!ctx) {
             destroy();
@@ -9560,6 +9843,7 @@ function renderAccessoryInline(widget, ui) {
         nextFireworkIn = randRange(0.5, 1.0);
 
         window.addEventListener('resize', handleResize, { passive: true });
+        window.addEventListener('scroll', handlePeekerScroll, { passive: true });
         document.addEventListener('visibilitychange', handleVisibilityChange);
         window.addEventListener('beforeunload', destroy);
         if (motionQuery) {
@@ -9571,17 +9855,20 @@ function renderAccessoryInline(widget, ui) {
         }
 
         startLoop();
+        scheduleNextPeek(randRange(2200, 3800));
     }
 
     function destroy() {
         destroyed = true;
         active = false;
         stopLoop();
+        clearPeekerTimers();
         if (resizeTimer) {
             clearTimeout(resizeTimer);
             resizeTimer = 0;
         }
         window.removeEventListener('resize', handleResize);
+        window.removeEventListener('scroll', handlePeekerScroll);
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         window.removeEventListener('beforeunload', destroy);
         if (motionQuery) {
@@ -9599,6 +9886,12 @@ function renderAccessoryInline(widget, ui) {
             bottomScene.parentNode.removeChild(bottomScene);
         }
         bottomScene = null;
+        if (peekerEl && peekerEl.parentNode) {
+            peekerEl.parentNode.removeChild(peekerEl);
+        }
+        peekerEl = null;
+        peekerTarget = null;
+        lastPeekerTarget = null;
         ctx = null;
         clearSparkPool();
         document.documentElement.classList.remove(HTML_CLASS);
