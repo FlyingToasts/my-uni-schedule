@@ -577,7 +577,7 @@ html.festive-theme-active #festive-peeker-layer {
     user-select: none;
     z-index: 35;
     opacity: 0;
-    transition: opacity 160ms ease;
+    transition: none;
 }
 
 @media (min-width: 640px) {
@@ -591,6 +591,20 @@ html.festive-theme-active #festive-peeker-layer.is-visible {
     opacity: 1;
 }
 
+html.festive-theme-active #festive-peeker-layer .festive-peeker-mover {
+    display: block;
+    width: 100%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    transform: translateY(112%) scale(0.86);
+    transition: transform 380ms cubic-bezier(0.55, 0.06, 0.68, 0.19);
+}
+
+html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-mover {
+    transform: translateY(2%) scale(1);
+    transition: transform 440ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
 html.festive-theme-active #festive-peeker-layer .festive-peeker-img {
     display: block;
     width: 100%;
@@ -598,21 +612,19 @@ html.festive-theme-active #festive-peeker-layer .festive-peeker-img {
     transform-origin: 50% 85%;
     will-change: transform;
     filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
-    transform: translateY(108%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, -4deg));
-    transition: transform 420ms cubic-bezier(0.34, 1.42, 0.64, 1);
+    transform: scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
 }
 
 html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
-    transform: translateY(2%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
-    animation: festivePeekerIdle 1.8s ease-in-out 420ms infinite;
+    animation: festivePeekerIdle 1.8s ease-in-out 440ms infinite;
 }
 
 @keyframes festivePeekerIdle {
     0%, 100% {
-        transform: translateY(2%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
+        transform: translateY(0px) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
     }
     50% {
-        transform: translateY(-2%) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
+        transform: translateY(-2.5px) scaleX(var(--peek-flip, 1)) rotate(var(--peek-tilt, 0deg));
     }
 }
 
@@ -630,6 +642,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
     html.festive-theme-active #festive-peeker-layer {
         display: none;
     }
+    html.festive-theme-active #festive-peeker-layer .festive-peeker-mover,
     html.festive-theme-active #festive-peeker-layer .festive-peeker-img {
         animation: none;
         transition: none;
@@ -9186,7 +9199,7 @@ function renderAccessoryInline(widget, ui) {
     const CANVAS_ID = 'festive-bg-canvas';
     const SCENE_ID = 'festive-bottom-scene';
     const PEEKER_ID = 'festive-peeker-layer';
-    const PEEKER_SRC = 'festive-peeker.png?v=1.4.7';
+    const PEEKER_SRC = 'festive-peeker.png?v=1.4.8';
     const MAX_DPR = 2;
     const MAX_SNOW = 72;
     const MAX_SPARKS = 240;
@@ -9517,13 +9530,16 @@ function renderAccessoryInline(widget, ui) {
         const layer = document.createElement('div');
         layer.id = PEEKER_ID;
         layer.setAttribute('aria-hidden', 'true');
+        const mover = document.createElement('div');
+        mover.className = 'festive-peeker-mover';
         const img = document.createElement('img');
         img.className = 'festive-peeker-img';
         img.src = PEEKER_SRC;
         img.alt = '';
         img.setAttribute('decoding', 'async');
         img.setAttribute('loading', 'lazy');
-        layer.appendChild(img);
+        mover.appendChild(img);
+        layer.appendChild(mover);
         return layer;
     }
 
@@ -9636,7 +9652,7 @@ function renderAccessoryInline(widget, ui) {
                 if (peekerEl && peekerEl.classList && !peekerTarget) {
                     peekerEl.classList.remove('is-visible');
                 }
-            }, 430);
+            }, 420);
         }
         if (scheduleNext && active && !destroyed && !document.hidden && !(motionQuery && motionQuery.matches)) {
             scheduleNextPeek(randRange(4800, 9500));
