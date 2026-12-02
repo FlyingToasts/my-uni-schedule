@@ -672,8 +672,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             </div>
 
             <!-- Right Controls: Cloud Sync + Simulator Toggle + Clock -->
-            <div class="flex items-center gap-2 ml-auto sm:ml-0">
-                <button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="ระบบซิงก์ข้อมูลคลาวด์อัตโนมัติ (Google / Firebase Sync)" class="px-3 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-xs font-medium text-slate-200 flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 ml-auto sm:ml-0">
+                <button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="ระบบซิงก์ข้อมูลคลาวด์อัตโนมัติ (Google / Firebase Sync)" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-xs font-medium text-slate-200 flex items-center gap-1.5 sm:gap-2">
                     <span id="header-sync-avatar" class="flex items-center justify-center">
                         <i class="fa-solid fa-cloud-arrow-up text-amber-400"></i>
                     </span>
@@ -681,7 +681,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     <span id="header-sync-status-dot" class="w-2 h-2 rounded-full bg-slate-500" title="ยังไม่ได้เชื่อมต่อ"></span>
                 </button>
 
-                <button id="btn-toggle-sim" onclick="toggleSimulatorPanel()" class="hidden sm:flex px-3 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-xs font-medium text-slate-300 items-center gap-1.5">
+                <button id="btn-toggle-sim" onclick="toggleSimulatorPanel()" title="จำลองวันและเวลา" class="flex px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-xs font-medium text-slate-300 items-center gap-1.5 shrink-0">
                     <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
                     <span class="hidden md:inline">จำลองวัน/เวลา</span>
                 </button>
@@ -692,12 +692,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 </button>
 
                 <!-- Real-time Clock Badge -->
-                <div id="clock-badge" class="bg-[#11161F] border border-white/10 rounded-lg px-3.5 py-2 flex items-center gap-3">
+                <div id="clock-badge" class="bg-[#11161F] border border-white/10 rounded-lg px-2 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-3 shrink-0">
                     <div class="text-right">
-                        <div id="live-time" class="font-mono text-base sm:text-lg font-semibold text-amber-400 leading-none">00:00:00</div>
-                        <div id="live-date" class="text-[11px] text-slate-400 leading-tight mt-1">กำลังโหลด...</div>
+                        <div id="live-time" class="font-mono text-xs sm:text-lg font-semibold text-amber-400 leading-none">00:00:00</div>
+                        <div id="live-date" class="text-[9.5px] sm:text-[11px] text-slate-400 leading-tight mt-0.5 sm:mt-1 max-w-[104px] sm:max-w-none truncate">กำลังโหลด...</div>
                     </div>
-                    <div id="clock-indicator" class="w-2 h-2 rounded-full bg-emerald-400 live-dot-breath shrink-0"></div>
+                    <div id="clock-indicator" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 live-dot-breath shrink-0"></div>
                 </div>
             </div>
         </div>
@@ -1942,10 +1942,11 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         let lastNativeWidgetSyncMinute = '';
         function buildNativeWidgetPayload() {
             const now = new Date();
+            const baseDate = isSimulated ? (parseISODateLocal(simDateStr) || now) : now;
             const sessions = [];
             const examWeekDates = [];
             for (let offset = 0; offset < 14; offset++) {
-                const dayIso = formatISODate(addDays(now, offset));
+                const dayIso = formatISODate(addDays(baseDate, offset));
                 const isExamWeek = !!getExamWeekInfo(dayIso);
                 if (isExamWeek) {
                     examWeekDates.push(dayIso);
@@ -1972,6 +1973,9 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 version: 1,
                 generatedAt: now.toISOString(),
                 timezoneOffsetMinutes: -now.getTimezoneOffset(),
+                simulated: !!isSimulated,
+                simulatedDate: isSimulated ? simDateStr : '',
+                simulatedTime: isSimulated ? simTimeStr : '',
                 examWeekDates,
                 sessions: sessions.sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start)),
                 tasks: tasks.slice(0, 30)
@@ -1990,7 +1994,9 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function syncNativeWidgetData(force = false) {
             try {
                 const now = new Date();
-                const minuteKey = `${formatISODate(now)}_${now.getHours()}:${now.getMinutes()}`;
+                const minuteKey = isSimulated
+                    ? `SIM:${simDateStr}_${simTimeStr}`
+                    : `${formatISODate(now)}_${now.getHours()}:${now.getMinutes()}`;
                 if (!force && minuteKey === lastNativeWidgetSyncMinute) return;
                 lastNativeWidgetSyncMinute = minuteKey;
                 const payload = JSON.stringify(buildNativeWidgetPayload());
@@ -2751,8 +2757,14 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             const clockBadge = document.getElementById('clock-badge');
             clockBadge.classList.replace('border-white/10', 'border-amber-500/70');
             document.getElementById('clock-indicator').classList.replace('bg-emerald-400', 'bg-amber-400');
+            const toggleSimBtn = document.getElementById('btn-toggle-sim');
+            if (toggleSimBtn) {
+                toggleSimBtn.classList.remove('border-white/[0.08]', 'text-slate-300');
+                toggleSimBtn.classList.add('border-amber-500/70', 'text-amber-300');
+            }
 
             updateTick(true);
+            syncNativeWidgetData(true);
             autoRoute();
             showToast(`จำลองเป็น ${getDayName(selectedDayTab)}ที่ ${formatThaiShortDate(simDateStr)} เวลา ${simTimeStr} น.`, 'info');
         }
@@ -2766,8 +2778,14 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             const clockBadge = document.getElementById('clock-badge');
             clockBadge.classList.replace('border-amber-500/70', 'border-white/10');
             document.getElementById('clock-indicator').classList.replace('bg-amber-400', 'bg-emerald-400');
+            const toggleSimBtn = document.getElementById('btn-toggle-sim');
+            if (toggleSimBtn) {
+                toggleSimBtn.classList.remove('border-amber-500/70', 'text-amber-300');
+                toggleSimBtn.classList.add('border-white/[0.08]', 'text-slate-300');
+            }
 
             updateTick(true);
+            syncNativeWidgetData(true);
             autoRoute();
             showToast('กลับมาใช้เวลาปัจจุบันเรียบร้อยแล้ว', 'success');
         }
