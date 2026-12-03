@@ -817,6 +817,11 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 </div>
             </div>
 
+            <!-- Semester Homework & Task Statistics Bar -->
+            <div id="semester-task-stats-bar" class="bg-[#0B1018]/80 border border-white/[0.07] rounded-xl px-3.5 py-2.5 space-y-2">
+                <!-- Filled dynamically by JS -->
+            </div>
+
             <div id="weekly-summary-list" class="space-y-2.5">
                 <!-- Filled dynamically by JS -->
             </div>
@@ -1462,6 +1467,43 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
     </div>
 
 
+    <!-- Modal: Reset Semester Task Stats -->
+    <div id="reset-task-stats-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-[#11161F] border border-white/[0.12] rounded-xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left text-amber-400"></i>
+                    <span>ล้างสถิติงาน / เริ่มเทอมใหม่</span>
+                </h3>
+                <button type="button" onclick="closeResetTaskStatsModal()" class="w-7 h-7 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-400 hover:text-white flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="reset-task-stats-summary" class="text-xs text-slate-300 leading-relaxed bg-[#090C11]/70 border border-white/[0.07] rounded-lg px-3 py-2">
+                กำลังโหลดสถิติปัจจุบัน...
+            </p>
+            <div class="space-y-2">
+                <button type="button" onclick="confirmResetTaskStats(false)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.1] hover:border-amber-500/50 transition-all space-y-0.5">
+                    <div class="text-xs sm:text-sm font-semibold text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-simple"></i>
+                        <span>ล้างเฉพาะตัวเลขสถิติ (เก็บโน้ตเดิมไว้)</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">รีเซ็ตยอดนับกลับเป็น 0 เพื่อเริ่มนับเทอมใหม่ โดยโน้ตและการบ้านทั้งหมดในรายวิชายังอยู่ครบ</p>
+                </button>
+                <button type="button" onclick="confirmResetTaskStats(true)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-rose-950/30 hover:bg-rose-950/50 border border-rose-500/30 hover:border-rose-500/60 transition-all space-y-0.5">
+                    <div class="text-xs sm:text-sm font-semibold text-rose-300 flex items-center gap-2">
+                        <i class="fa-solid fa-broom"></i>
+                        <span>ล้างสถิติ + ลบงานที่ทำเสร็จแล้วออกด้วย</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">รีเซ็ตยอดนับเป็น 0 และเคลียร์โน้ตงาน/ประกาศที่ติ๊กเสร็จแล้วทั้งหมดออก (โน้ตถาวร งดคลาส และงานค้างจะยังอยู่)</p>
+                </button>
+            </div>
+            <div class="flex items-center justify-end pt-1">
+                <button type="button" onclick="closeResetTaskStatsModal()" class="px-4 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-300 text-xs font-medium">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal 3: Confirm Clear All Data -->
     <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
         <div class="bg-[#11161F] border border-white/[0.12] rounded-xl w-full max-w-sm p-5 space-y-4">
@@ -1573,9 +1615,10 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
     <!-- JavaScript Logic -->
     <script>
         // --- STORAGE KEYS & CONSTANTS ---
-        const STORAGE_SCHEDULE_KEY = 'smart_class_schedule_v3';
-        const STORAGE_COLORS_KEY   = 'smart_class_colors_v3';
-        const STORAGE_PREFS_KEY    = 'smart_class_prefs_v3';
+        const STORAGE_SCHEDULE_KEY   = 'smart_class_schedule_v3';
+        const STORAGE_COLORS_KEY     = 'smart_class_colors_v3';
+        const STORAGE_PREFS_KEY      = 'smart_class_prefs_v3';
+        const STORAGE_TASK_STATS_KEY = 'smart_class_task_stats_v1';
 
         const DAYS_TH = [
             { id: 1, name: 'วันจันทร์', short: 'จ.' },
@@ -1613,6 +1656,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         let showWeekend = false;
         let selectedDayTab = new Date().getDay();
         let summaryFilterMode = 'week'; // 'week' | 'pending'
+        let taskStats = { archivedDoneCount: 0, excludedNoteIds: [], startedAt: null };
 
         // Time Simulator State
         let isSimulated = false;
@@ -1945,6 +1989,13 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     if (typeof prefs.showWeekend === 'boolean') showWeekend = prefs.showWeekend;
                 }
             } catch (e) {}
+
+            try {
+                const rawTaskStats = localStorage.getItem(STORAGE_TASK_STATS_KEY);
+                taskStats = sanitizeTaskStats(rawTaskStats ? JSON.parse(rawTaskStats) : null);
+            } catch (e) {
+                taskStats = sanitizeTaskStats(null);
+            }
         }
 
         function saveScheduleToStorage() {
@@ -2188,7 +2239,183 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             updateTick(true);
         }
 
+        function isCountableSemesterTask(note) {
+            return !!(note && note.type !== 'permanent' && note.type !== 'cancel' && note.date);
+        }
+
+        function sanitizeTaskStats(raw) {
+            if (!raw || typeof raw !== 'object') {
+                return { archivedDoneCount: 0, excludedNoteIds: [], startedAt: null };
+            }
+            const archivedDoneCount = Number.isFinite(Number(raw.archivedDoneCount))
+                ? Math.max(0, Math.floor(Number(raw.archivedDoneCount)))
+                : 0;
+            const excludedNoteIds = Array.isArray(raw.excludedNoteIds)
+                ? Array.from(new Set(raw.excludedNoteIds.map(id => String(id || '').trim()).filter(Boolean)))
+                : [];
+            const startedAt = (typeof raw.startedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.startedAt.trim()))
+                ? raw.startedAt.trim()
+                : null;
+            return { archivedDoneCount, excludedNoteIds, startedAt };
+        }
+
+        function saveTaskStatsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_TASK_STATS_KEY, JSON.stringify(taskStats));
+            } catch (e) {}
+            triggerDebouncedCloudSync();
+        }
+
+        function archiveCompletedTasksFromNotes(notes) {
+            if (!Array.isArray(notes) || notes.length === 0) return;
+            const excludedSet = new Set(Array.isArray(taskStats.excludedNoteIds) ? taskStats.excludedNoteIds : []);
+            let changed = false;
+            notes.forEach(note => {
+                if (!isCountableSemesterTask(note)) return;
+                const id = String(note.id || '').trim();
+                if (id && excludedSet.has(id)) {
+                    excludedSet.delete(id);
+                    changed = true;
+                } else if (note.done === true) {
+                    taskStats.archivedDoneCount = (Number(taskStats.archivedDoneCount) || 0) + 1;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                taskStats.excludedNoteIds = Array.from(excludedSet);
+                saveTaskStatsToStorage();
+            }
+        }
+
+        function computeSemesterTaskStats() {
+            const excludedSet = new Set(Array.isArray(taskStats.excludedNoteIds) ? taskStats.excludedNoteIds : []);
+            let done = Math.max(0, Number(taskStats.archivedDoneCount) || 0);
+            let pending = 0;
+
+            scheduleData.forEach(course => {
+                getCourseNotes(course).forEach(note => {
+                    if (!isCountableSemesterTask(note)) return;
+                    const id = String(note.id || '').trim();
+                    if (id && excludedSet.has(id)) return;
+                    if (note.done === true) {
+                        done += 1;
+                    } else {
+                        pending += 1;
+                    }
+                });
+            });
+
+            const total = done + pending;
+            const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+            return { total, done, pending, percent, startedAt: taskStats.startedAt };
+        }
+
+        function renderSemesterTaskStatsBar() {
+            const barEl = document.getElementById('semester-task-stats-bar');
+            if (!barEl) return;
+
+            const stats = computeSemesterTaskStats();
+            const startedBadge = stats.startedAt
+                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#171E2A] border border-white/[0.08] text-slate-400">เริ่มนับ ${formatThaiShortDate(stats.startedAt)}</span>`
+                : '';
+
+            barEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-simple text-emerald-400"></i>
+                            <span>สถิติงานและการบ้านเทอมนี้</span>
+                        </span>
+                        ${startedBadge}
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="font-mono text-xs font-bold text-emerald-400">${stats.percent}%</span>
+                        <button type="button" onclick="openResetTaskStatsModal()" title="ล้างสถิติเพื่อเริ่มเทอมใหม่" class="px-2.5 py-1 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-[11px] font-medium text-slate-300 hover:text-amber-300 flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                            <span>ล้างสถิติ</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-900/90 border border-white/[0.06] overflow-hidden">
+                    <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: ${stats.percent}%;"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+                    <span>ทั้งหมด <strong class="font-mono text-slate-100">${stats.total}</strong> ครั้ง</span>
+                    <span>เสร็จแล้ว <strong class="font-mono text-emerald-400">${stats.done}</strong> ครั้ง</span>
+                    <span>ค้างทำ <strong class="font-mono text-amber-300">${stats.pending}</strong> ครั้ง</span>
+                </div>
+            `;
+        }
+
+        function openResetTaskStatsModal() {
+            const stats = computeSemesterTaskStats();
+            const summaryEl = document.getElementById('reset-task-stats-summary');
+            if (summaryEl) {
+                summaryEl.innerHTML = `สถิติปัจจุบัน: ทั้งหมด <strong class="font-mono text-white">${stats.total}</strong> ครั้ง · เสร็จแล้ว <strong class="font-mono text-emerald-400">${stats.done}</strong> ครั้ง · ค้างทำ <strong class="font-mono text-amber-300">${stats.pending}</strong> ครั้ง (${stats.percent}%)`;
+            }
+            const modal = document.getElementById('reset-task-stats-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeResetTaskStatsModal() {
+            const modal = document.getElementById('reset-task-stats-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function confirmResetTaskStats(deleteCompletedNotes) {
+            let deletedCount = 0;
+            if (deleteCompletedNotes) {
+                scheduleData.forEach(course => {
+                    const before = getCourseNotes(course);
+                    const kept = before.filter(note => {
+                        if (isCountableSemesterTask(note) && note.done === true) {
+                            deletedCount += 1;
+                            return false;
+                        }
+                        return true;
+                    });
+                    course.notes = kept;
+                });
+            }
+
+            const excludedIds = [];
+            scheduleData.forEach(course => {
+                getCourseNotes(course).forEach(note => {
+                    if (!isCountableSemesterTask(note)) return;
+                    const id = String(note.id || '').trim();
+                    if (id) excludedIds.push(id);
+                });
+            });
+
+            const todayIso = getCurrentContextTime().isoDate;
+            taskStats = {
+                archivedDoneCount: 0,
+                excludedNoteIds: Array.from(new Set(excludedIds)),
+                startedAt: todayIso
+            };
+
+            if (deleteCompletedNotes && deletedCount > 0) {
+                saveScheduleToStorage();
+            }
+            saveTaskStatsToStorage();
+            closeResetTaskStatsModal();
+            updateTick(true);
+
+            if (deleteCompletedNotes) {
+                showToast(`ล้างสถิติและลบงานที่เสร็จแล้ว ${deletedCount} รายการเรียบร้อย`, 'success');
+            } else {
+                showToast('ล้างสถิติกลับเป็น 0 เพื่อเริ่มนับใหม่เรียบร้อยแล้ว', 'success');
+            }
+        }
+
         function renderWeeklyTaskSummary(ctx) {
+            renderSemesterTaskStatsBar();
             const bounds = getWeekBounds(ctx.isoDate);
             const rangeEl = document.getElementById('weekly-summary-range');
             const statsEl = document.getElementById('weekly-summary-stats');
@@ -2579,6 +2806,9 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function deleteCourseNote(courseId, noteId) {
             const course = scheduleData.find(c => c.id === courseId);
             if (!course || !Array.isArray(course.notes)) return;
+
+            const targetNote = course.notes.find(n => n.id === noteId);
+            if (targetNote) archiveCompletedTasksFromNotes([targetNote]);
 
             course.notes = course.notes.filter(n => n.id !== noteId);
             saveScheduleToStorage();
@@ -4189,6 +4419,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function deleteCurrentEditingCourse() {
             const id = document.getElementById('course-id').value;
             if (!id) return;
+            const targetCourse = scheduleData.find(c => c.id === id);
+            if (targetCourse) archiveCompletedTasksFromNotes(getCourseNotes(targetCourse));
             scheduleData = scheduleData.filter(c => c.id !== id);
             saveScheduleToStorage();
             closeCourseModal();
@@ -4388,6 +4620,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 const payload = {
                     version: 5,
                     examPeriods: typeof examPeriods !== 'undefined' ? examPeriods : { midterm: null, final: null },
+                    taskStats: sanitizeTaskStats(taskStats),
                     exportedAt: new Date().toISOString(),
                     colorCategories: Array.isArray(colorCategories) ? colorCategories : [],
                     scheduleData: Array.isArray(scheduleData) ? scheduleData : []
@@ -4431,6 +4664,10 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         throw new Error('Invalid format');
                     }
                     if (parsed && !Array.isArray(parsed) && parsed.examPeriods) { examPeriods = sanitizeExamPeriods(parsed.examPeriods); saveExamPeriodsToStorage(); }
+                    if (parsed && !Array.isArray(parsed) && parsed.taskStats) {
+                        taskStats = sanitizeTaskStats(parsed.taskStats);
+                        saveTaskStatsToStorage();
+                    }
                     reconcileExams();
                     saveScheduleToStorage();
                     updateTick(true);
@@ -4456,6 +4693,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         }
 
         function confirmClearAllSchedule() {
+            scheduleData.forEach(course => archiveCompletedTasksFromNotes(getCourseNotes(course)));
             scheduleData = [];
             saveScheduleToStorage();
             closeConfirmClearModal();
@@ -5593,6 +5831,10 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     if (typeof data.prefs.showWeekend === 'boolean') showWeekend = data.prefs.showWeekend;
                     localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({ weeklyLayoutMode, showWeekend }));
                 }
+                if (data.taskStats && typeof data.taskStats === 'object') {
+                    taskStats = sanitizeTaskStats(data.taskStats);
+                    localStorage.setItem(STORAGE_TASK_STATS_KEY, JSON.stringify(taskStats));
+                }
 
                 if (data.widgetSyncToken && typeof data.widgetSyncToken === 'string' && data.widgetSyncToken.length >= 24) {
                     setWidgetSyncToken(data.widgetSyncToken);
@@ -5637,6 +5879,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         weeklyLayoutMode: weeklyLayoutMode,
                         showWeekend: showWeekend
                     },
+                    taskStats: sanitizeTaskStats(taskStats),
                     widgetSyncToken: ensureWidgetSyncToken(),
                     clientUpdatedAt: nowIso,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -5791,10 +6034,30 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     examPeriods = sanitizeExamPeriods(cloudData.examPeriods);
                 }
 
+                // 4. รวมสถิติงาน
+                if (cloudData.taskStats && typeof cloudData.taskStats === 'object') {
+                    const cloudStats = sanitizeTaskStats(cloudData.taskStats);
+                    const localStats = sanitizeTaskStats(taskStats);
+                    const mergedExcluded = Array.from(new Set([
+                        ...localStats.excludedNoteIds,
+                        ...cloudStats.excludedNoteIds
+                    ]));
+                    const mergedStartedAt = [localStats.startedAt, cloudStats.startedAt]
+                        .filter(Boolean)
+                        .sort()
+                        .pop() || null;
+                    taskStats = {
+                        archivedDoneCount: Math.max(localStats.archivedDoneCount, cloudStats.archivedDoneCount),
+                        excludedNoteIds: mergedExcluded,
+                        startedAt: mergedStartedAt
+                    };
+                }
+
                 // บันทึกและอัปเดตทุกอย่าง
                 localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(scheduleData));
                 localStorage.setItem(STORAGE_COLORS_KEY, JSON.stringify(colorCategories));
                 localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods));
+                localStorage.setItem(STORAGE_TASK_STATS_KEY, JSON.stringify(taskStats));
 
                 postLoadSanitize();
                 syncPreferenceControls();
