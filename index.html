@@ -471,7 +471,75 @@ html.festive-theme-active #festive-bottom-scene .festive-snowman-wrap {
     }
 }
 
-/* Festive snow-rim & winter-shimmer effects on class period boxes */
+/* Festive snow-ridge & crystalline ice-frost effects on main cards and daily class boxes */
+html.festive-theme-active {
+    --festive-snow-ridge-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 12' preserveAspectRatio='none'%3E%3Cpath d='M0,9 L6,7 L14,8.2 L23,5.5 L34,7.5 L46,4.2 L58,6.8 L72,5.6 L85,3.2 L97,6.2 L112,5.4 L126,6.8 L142,4.4 L156,6.2 L171,5.1 L188,6.9 L204,3.8 L218,6.1 L233,5.3 L249,6.6 L266,4.2 L281,5.9 L296,5.2 L309,6.8 L320,8.5 L320,10.5 C288,11.8 248,10.2 210,11.2 C168,12 126,10.2 84,11.4 C45,12 18,10.6 0,10.5 Z' fill='rgba(186,230,253,0.42)'/%3E%3Cpath d='M0,8.5 L7,6.4 L16,7.6 L25,4.9 L36,6.9 L47,3.6 L60,6.1 L73,5 L86,2.6 L99,5.5 L114,4.8 L128,6.1 L144,3.8 L158,5.6 L173,4.5 L189,6.2 L205,3.1 L219,5.4 L235,4.7 L251,5.9 L267,3.6 L282,5.3 L297,4.7 L310,6.2 L320,8 L320,9.4 C284,10.3 242,9.2 198,9.9 C152,10.6 106,9.2 62,10.1 C32,10.6 12,9.6 0,9.5 Z' fill='rgba(248,250,252,0.90)'/%3E%3C/svg%3E");
+    --festive-frost-tr-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 104' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='fgTR' cx='98%25' cy='4%25' r='82%25'%3E%3Cstop offset='0%25' stop-color='%23E0F2FE' stop-opacity='0.26'/%3E%3Cstop offset='38%25' stop-color='%23BAE6FD' stop-opacity='0.09'/%3E%3Cstop offset='78%25' stop-color='%23BAE6FD' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='144' height='104' fill='url(%23fgTR)'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M144,2 L122,19 L106,27 L91,42 M122,19 L126,35 L118,52 M126,35 L138,44 M106,27 L98,14 M98,14 L84,11 M144,22 L129,34 L134,55 L125,74 M129,34 L111,36 M134,55 L143,66 M144,48 L136,64 L139,84 M118,0 L108,12 L94,16 M108,12 L113,22 M96,0 L86,9' stroke='rgba(226,242,254,0.42)' stroke-width='0.95'/%3E%3Cpath d='M138,6 L116,12 L101,8 M130,18 L112,28 L99,28 M123,41 L110,49 L103,60 M139,30 L121,46 L115,63 M114,19 L101,37 L87,40 M142,70 L132,81 L133,95 M89,3 L76,6 M135,12 L139,27' stroke='rgba(226,242,254,0.22)' stroke-width='0.65'/%3E%3C/g%3E%3Cg fill='rgba(248,250,252,0.42)'%3E%3Ccircle cx='124' cy='16' r='0.9'/%3E%3Ccircle cx='112' cy='25' r='0.75'/%3E%3Ccircle cx='132' cy='41' r='0.95'/%3E%3Ccircle cx='103' cy='14' r='0.7'/%3E%3Ccircle cx='121' cy='51' r='0.8'/%3E%3Ccircle cx='137' cy='61' r='0.85'/%3E%3Ccircle cx='91' cy='18' r='0.65'/%3E%3Ccircle cx='114' cy='38' r='0.65'/%3E%3Ccircle cx='129' cy='72' r='0.7'/%3E%3Ccircle cx='138' cy='83' r='0.7'/%3E%3C/g%3E%3C/svg%3E");
+    --festive-frost-bl-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 68' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='fgBL' cx='4%25' cy='96%25' r='78%25'%3E%3Cstop offset='0%25' stop-color='%23E0F2FE' stop-opacity='0.14'/%3E%3Cstop offset='45%25' stop-color='%23BAE6FD' stop-opacity='0.04'/%3E%3Cstop offset='85%25' stop-color='%23BAE6FD' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='96' height='68' fill='url(%23fgBL)'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0,66 L15,54 L28,48 L39,37 M15,54 L13,40 L20,28 M28,48 L36,57 M0,49 L11,42 L10,27 M22,68 L31,59 L45,58' stroke='rgba(226,242,254,0.24)' stroke-width='0.85'/%3E%3Cpath d='M6,62 L21,58 L33,63 M16,44 L26,38 L35,40' stroke='rgba(226,242,254,0.14)' stroke-width='0.6'/%3E%3C/g%3E%3Cg fill='rgba(248,250,252,0.28)'%3E%3Ccircle cx='13' cy='51' r='0.8'/%3E%3Ccircle cx='24' cy='46' r='0.7'/%3E%3Ccircle cx='11' cy='38' r='0.7'/%3E%3Ccircle cx='33' cy='58' r='0.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html.festive-theme-active main .lg-panel {
+    position: relative;
+}
+
+html.festive-theme-active #legacy-apk-update-banner::before,
+html.festive-theme-active #legacy-apk-update-banner::after {
+    content: none;
+}
+
+/* Non-overflow-hidden main cards: snow ridge resting on top border + inner corner ice frost */
+html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#legacy-apk-update-banner)::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 12px;
+    right: 12px;
+    height: 9px;
+    pointer-events: none;
+    z-index: 3;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: var(--festive-snow-ridge-svg);
+}
+
+html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#legacy-apk-update-banner)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.88;
+    background-repeat: no-repeat;
+    background-position: right top, left bottom;
+    background-size: 144px 104px, 96px 68px;
+    background-image: var(--festive-frost-tr-svg), var(--festive-frost-bl-svg);
+    transition: opacity 240ms ease;
+}
+
+/* Overflow-hidden main cards (#current-class-card, #next-class-card preserve ::after pointer sheen; #page-* stay single-layer) */
+html.festive-theme-active #current-class-card::before,
+html.festive-theme-active #next-class-card::before,
+html.festive-theme-active #page-class::before,
+html.festive-theme-active #page-exam::before,
+html.festive-theme-active #page-grade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.90;
+    background-repeat: no-repeat;
+    background-position: center top, right top, left bottom;
+    background-size: calc(100% - 24px) 8px, 144px 104px, 96px 68px;
+    background-image: var(--festive-snow-ridge-svg), var(--festive-frost-tr-svg), var(--festive-frost-bl-svg);
+    transition: opacity 240ms ease;
+}
+
+/* Daily class period cards: organic snow ridge on top + crystalline frost corners + gentle icy hover */
 html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"] {
     position: relative;
 }
@@ -479,15 +547,15 @@ html.festive-theme-active #view-daily-container > div.group[onclick^="openCourse
 html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::before {
     content: "";
     position: absolute;
-    top: -2px;
+    top: -4px;
     left: 10px;
     right: 10px;
     height: 8px;
     pointer-events: none;
-    z-index: 2;
+    z-index: 3;
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath d='M0,5 C24,1 48,1 74,4 C100,7 124,1 152,3 C180,5 206,1 228,3 C234,4 238,3 240,5 L240,7 C218,10 192,6 166,8 C138,11 112,6 84,9 C54,11 26,6 0,7 Z' fill='rgba(186,230,253,0.34)'/%3E%3Cpath d='M0,4 C26,0 52,1 78,3.5 C104,6 126,0.5 154,2.5 C182,4.5 208,0.5 230,2.5 C235,3.5 238,2.5 240,4 L240,5.5 C216,7.5 190,4 162,5.8 C134,7.5 108,4 80,6 C50,7.8 24,4 0,5.5 Z' fill='rgba(248,250,252,0.82)'/%3E%3C/svg%3E");
+    background-image: var(--festive-snow-ridge-svg);
 }
 
 html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::after {
@@ -495,15 +563,18 @@ html.festive-theme-active #view-daily-container > div.group[onclick^="openCourse
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    overflow: hidden;
     pointer-events: none;
-    z-index: 1;
-    background: linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, 0.10) 48%, rgba(253, 230, 138, 0.08) 54%, transparent 72%);
-    background-size: 240% 100%;
-    background-position: 140% 0;
-    opacity: 0;
-    transition: opacity 260ms ease, background-position 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 2;
+    opacity: 0.85;
+    background-repeat: no-repeat;
+    background-position: right top, left bottom;
+    background-size: 124px 88px, 82px 58px;
+    background-image: var(--festive-frost-tr-svg), var(--festive-frost-bl-svg);
+    transition: opacity 240ms ease;
 }
 
+/* Weekly timetable class blocks: keep compact thin snow edge + hover shimmer */
 html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]::before {
     content: "";
     position: absolute;
@@ -532,29 +603,27 @@ html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseM
     transition: opacity 220ms ease, background-position 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html.festive-theme-active #current-class-card::before,
-html.festive-theme-active #next-class-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 7px;
-    pointer-events: none;
-    z-index: 2;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 10' preserveAspectRatio='none'%3E%3Cpath d='M0,3 C28,0 54,1 82,3.5 C110,6 136,0.5 166,2.5 C196,4.5 224,1 248,3 C254,3.5 258,3 260,3.5 L260,5.5 C234,8 206,4 176,6 C146,8 118,4 88,6.5 C58,8.5 28,4.5 0,6 Z' fill='rgba(248,250,252,0.56)'/%3E%3C/svg%3E");
-}
-
 @media (hover: hover) and (pointer: fine) {
+    html.festive-theme-active main .lg-panel:not(#legacy-apk-update-banner):hover {
+        box-shadow:
+            inset 0 1px 0 rgba(224, 242, 254, 0.24),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+            0 12px 30px -14px rgba(186, 230, 253, 0.18) !important;
+    }
+    html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#legacy-apk-update-banner):hover::after,
+    html.festive-theme-active #current-class-card:hover::before,
+    html.festive-theme-active #next-class-card:hover::before,
+    html.festive-theme-active #page-class:hover::before,
+    html.festive-theme-active #page-exam:hover::before,
+    html.festive-theme-active #page-grade:hover::before {
+        opacity: 1;
+    }
     html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover {
         transform: translateY(-1px);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -12px rgba(186, 230, 253, 0.24);
+        box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.30), 0 10px 26px -12px rgba(186, 230, 253, 0.24);
     }
     html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover::after {
         opacity: 1;
-        background-position: -40% 0;
     }
     html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]:hover {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 20px -8px rgba(186, 230, 253, 0.28);
@@ -635,6 +704,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
     html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover {
         transform: none;
     }
+    html.festive-theme-active main .lg-panel::before,
+    html.festive-theme-active main .lg-panel::after,
     html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]::after,
     html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseModal"]::after {
         transition: none;
