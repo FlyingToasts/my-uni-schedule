@@ -1482,15 +1482,15 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             <p id="reset-task-stats-summary" class="text-xs text-slate-300 leading-relaxed bg-[#090C11]/70 border border-white/[0.07] rounded-lg px-3 py-2">
                 กำลังโหลดสถิติปัจจุบัน...
             </p>
-            <div class="space-y-2">
-                <button type="button" onclick="confirmResetTaskStats(false)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.1] hover:border-amber-500/50 transition-all space-y-0.5">
+            <div id="reset-task-stats-step-choose" class="space-y-2">
+                <button type="button" onclick="selectResetTaskStatsMode(false)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.1] hover:border-amber-500/50 transition-all space-y-0.5">
                     <div class="text-xs sm:text-sm font-semibold text-amber-300 flex items-center gap-2">
                         <i class="fa-solid fa-chart-simple"></i>
                         <span>ล้างเฉพาะตัวเลขสถิติ (เก็บโน้ตเดิมไว้)</span>
                     </div>
                     <p class="text-[11px] text-slate-400">รีเซ็ตยอดนับกลับเป็น 0 เพื่อเริ่มนับเทอมใหม่ โดยโน้ตและการบ้านทั้งหมดในรายวิชายังอยู่ครบ</p>
                 </button>
-                <button type="button" onclick="confirmResetTaskStats(true)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-rose-950/30 hover:bg-rose-950/50 border border-rose-500/30 hover:border-rose-500/60 transition-all space-y-0.5">
+                <button type="button" onclick="selectResetTaskStatsMode(true)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-rose-950/30 hover:bg-rose-950/50 border border-rose-500/30 hover:border-rose-500/60 transition-all space-y-0.5">
                     <div class="text-xs sm:text-sm font-semibold text-rose-300 flex items-center gap-2">
                         <i class="fa-solid fa-broom"></i>
                         <span>ล้างสถิติ + ลบงานที่ทำเสร็จแล้วออกด้วย</span>
@@ -1498,7 +1498,24 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     <p class="text-[11px] text-slate-400">รีเซ็ตยอดนับเป็น 0 และเคลียร์โน้ตงาน/ประกาศที่ติ๊กเสร็จแล้วทั้งหมดออก (โน้ตถาวร งดคลาส และงานค้างจะยังอยู่)</p>
                 </button>
             </div>
-            <div class="flex items-center justify-end pt-1">
+            <div id="reset-task-stats-step-confirm" class="hidden space-y-3">
+                <div id="reset-task-stats-warning-box" class="bg-rose-950/40 border border-rose-500/40 rounded-xl p-3.5 flex items-start gap-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-400 text-base shrink-0 mt-0.5"></i>
+                    <div class="space-y-1 text-xs leading-relaxed">
+                        <div class="font-semibold text-rose-200">คำเตือน: การดำเนินการนี้ไม่สามารถย้อนกลับได้</div>
+                        <p id="reset-task-stats-warning-text" class="text-slate-300"></p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="backToResetTaskStatsChoices()" class="px-3.5 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-300 text-xs font-medium">
+                        <i class="fa-solid fa-arrow-left mr-1"></i>ย้อนกลับ
+                    </button>
+                    <button type="button" id="btn-confirm-reset-task-stats" onclick="executeResetTaskStats()" disabled class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border disabled:border-white/[0.08] disabled:cursor-not-allowed text-white text-xs font-semibold font-mono">
+                        รออีก 5 วิ...
+                    </button>
+                </div>
+            </div>
+            <div id="reset-task-stats-footer" class="flex items-center justify-end pt-1">
                 <button type="button" onclick="closeResetTaskStatsModal()" class="px-4 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-300 text-xs font-medium">ยกเลิก</button>
             </div>
         </div>
@@ -2347,7 +2364,80 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             `;
         }
 
+        let pendingResetDeleteCompleted = false;
+        let resetStatsCountdownTimer = 0;
+        let resetStatsCountdownLeft = 0;
+
+        function clearResetTaskStatsCountdown() {
+            if (resetStatsCountdownTimer) {
+                clearInterval(resetStatsCountdownTimer);
+                resetStatsCountdownTimer = 0;
+            }
+            resetStatsCountdownLeft = 0;
+        }
+
+        function updateResetTaskStatsConfirmButton() {
+            const btn = document.getElementById('btn-confirm-reset-task-stats');
+            if (!btn) return;
+            if (resetStatsCountdownLeft > 0) {
+                btn.disabled = true;
+                btn.innerText = `รออีก ${resetStatsCountdownLeft} วิ...`;
+            } else {
+                btn.disabled = false;
+                btn.innerText = pendingResetDeleteCompleted
+                    ? 'ยืนยันล้างสถิติและลบงาน'
+                    : 'ยืนยันล้างสถิติ';
+            }
+        }
+
+        function backToResetTaskStatsChoices() {
+            clearResetTaskStatsCountdown();
+            const chooseEl = document.getElementById('reset-task-stats-step-choose');
+            const confirmEl = document.getElementById('reset-task-stats-step-confirm');
+            const footerEl = document.getElementById('reset-task-stats-footer');
+            if (chooseEl) chooseEl.classList.remove('hidden');
+            if (confirmEl) confirmEl.classList.add('hidden');
+            if (footerEl) footerEl.classList.remove('hidden');
+        }
+
+        function selectResetTaskStatsMode(deleteCompletedNotes) {
+            clearResetTaskStatsCountdown();
+            pendingResetDeleteCompleted = !!deleteCompletedNotes;
+
+            const chooseEl = document.getElementById('reset-task-stats-step-choose');
+            const confirmEl = document.getElementById('reset-task-stats-step-confirm');
+            const footerEl = document.getElementById('reset-task-stats-footer');
+            const warnTextEl = document.getElementById('reset-task-stats-warning-text');
+
+            if (chooseEl) chooseEl.classList.add('hidden');
+            if (confirmEl) confirmEl.classList.remove('hidden');
+            if (footerEl) footerEl.classList.add('hidden');
+
+            if (warnTextEl) {
+                warnTextEl.innerText = pendingResetDeleteCompleted
+                    ? 'ตัวเลขสถิติเทอมนี้จะถูกรีเซ็ตเป็น 0 และโน้ตการบ้าน/ประกาศที่ติ๊กเสร็จแล้วทั้งหมดจะถูกลบออกถาวร กรุณารอ 5 วินาทีเพื่อกดยืนยัน'
+                    : 'ตัวเลขสถิติเทอมนี้จะถูกรีเซ็ตกลับเป็น 0 เพื่อเริ่มนับเทอมใหม่ (โน้ตเดิมในรายวิชายังอยู่ครบ) กรุณารอ 5 วินาทีเพื่อกดยืนยัน';
+            }
+
+            resetStatsCountdownLeft = 5;
+            updateResetTaskStatsConfirmButton();
+            resetStatsCountdownTimer = setInterval(() => {
+                resetStatsCountdownLeft -= 1;
+                if (resetStatsCountdownLeft <= 0) {
+                    clearResetTaskStatsCountdown();
+                }
+                updateResetTaskStatsConfirmButton();
+            }, 1000);
+        }
+
+        function executeResetTaskStats() {
+            if (resetStatsCountdownLeft > 0) return;
+            clearResetTaskStatsCountdown();
+            confirmResetTaskStats(pendingResetDeleteCompleted);
+        }
+
         function openResetTaskStatsModal() {
+            backToResetTaskStatsChoices();
             const stats = computeSemesterTaskStats();
             const summaryEl = document.getElementById('reset-task-stats-summary');
             if (summaryEl) {
@@ -2361,6 +2451,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         }
 
         function closeResetTaskStatsModal() {
+            clearResetTaskStatsCountdown();
             const modal = document.getElementById('reset-task-stats-modal');
             if (modal) {
                 modal.classList.add('hidden');
