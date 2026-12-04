@@ -2286,6 +2286,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function archiveCompletedTasksFromNotes(notes) {
             if (!Array.isArray(notes) || notes.length === 0) return;
             const excludedSet = new Set(Array.isArray(taskStats.excludedNoteIds) ? taskStats.excludedNoteIds : []);
+            const startCutoff = taskStats.startedAt || null;
             let changed = false;
             notes.forEach(note => {
                 if (!isCountableSemesterTask(note)) return;
@@ -2293,7 +2294,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 if (id && excludedSet.has(id)) {
                     excludedSet.delete(id);
                     changed = true;
-                } else if (note.done === true) {
+                } else if (note.done === true && (!startCutoff || note.date >= startCutoff)) {
                     taskStats.archivedDoneCount = (Number(taskStats.archivedDoneCount) || 0) + 1;
                     changed = true;
                 }
@@ -2306,12 +2307,14 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
 
         function computeSemesterTaskStats() {
             const excludedSet = new Set(Array.isArray(taskStats.excludedNoteIds) ? taskStats.excludedNoteIds : []);
+            const startCutoff = taskStats.startedAt || null;
             let done = Math.max(0, Number(taskStats.archivedDoneCount) || 0);
             let pending = 0;
 
             scheduleData.forEach(course => {
                 getCourseNotes(course).forEach(note => {
                     if (!isCountableSemesterTask(note)) return;
+                    if (startCutoff && note.date < startCutoff) return;
                     const id = String(note.id || '').trim();
                     if (id && excludedSet.has(id)) return;
                     if (note.done === true) {
@@ -2327,14 +2330,72 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             return { total, done, pending, percent, startedAt: taskStats.startedAt };
         }
 
+        let isTaskStatsDateEditorOpen = false;
+
+        function toggleTaskStatsDateEditor(forceState) {
+            isTaskStatsDateEditorOpen = typeof forceState === 'boolean'
+                ? forceState
+                : !isTaskStatsDateEditorOpen;
+            renderSemesterTaskStatsBar();
+        }
+
+        function saveManualTaskStatsStartDate() {
+            const input = document.getElementById('task-stats-start-date-input');
+            const val = input ? String(input.value || '').trim() : '';
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+                showToast('กรุณาเลือกวันที่เริ่มนับให้ถูกต้อง', 'warning');
+                return;
+            }
+            taskStats = {
+                archivedDoneCount: Number(taskStats.archivedDoneCount) || 0,
+                excludedNoteIds: [],
+                startedAt: val
+            };
+            isTaskStatsDateEditorOpen = false;
+            saveTaskStatsToStorage();
+            renderSemesterTaskStatsBar();
+            showToast(`ตั้งวันเริ่มนับสถิติเป็น ${formatThaiShortDate(val)} เรียบร้อย`, 'success');
+        }
+
+        function clearManualTaskStatsStartDate() {
+            taskStats = {
+                archivedDoneCount: Number(taskStats.archivedDoneCount) || 0,
+                excludedNoteIds: [],
+                startedAt: null
+            };
+            isTaskStatsDateEditorOpen = false;
+            saveTaskStatsToStorage();
+            renderSemesterTaskStatsBar();
+            showToast('กลับมาแสดงสถิติงานทั้งหมดเรียบร้อยแล้ว', 'info');
+        }
+
         function renderSemesterTaskStatsBar() {
             const barEl = document.getElementById('semester-task-stats-bar');
             if (!barEl) return;
 
+            const existingInput = document.getElementById('task-stats-start-date-input');
+            const draftDate = existingInput ? existingInput.value : '';
+
             const stats = computeSemesterTaskStats();
-            const startedBadge = stats.startedAt
-                ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#171E2A] border border-white/[0.08] text-slate-400">เริ่มนับ ${formatThaiShortDate(stats.startedAt)}</span>`
-                : '';
+            const defaultInputDate = draftDate || stats.startedAt || getCurrentContextTime().isoDate;
+            const startedButton = `
+                <button type="button" onclick="toggleTaskStatsDateEditor()" title="ตั้งค่าวันที่เริ่มนับสถิติด้วยตนเอง" class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] hover:border-amber-500/40 text-slate-300 hover:text-amber-300 inline-flex items-center gap-1">
+                    <i class="fa-regular fa-calendar text-amber-400"></i>
+                    <span>${stats.startedAt ? `เริ่มนับ ${formatThaiShortDate(stats.startedAt)}` : 'ตั้งวันเริ่มนับ'}</span>
+                </button>
+            `;
+
+            const dateEditorHtml = isTaskStatsDateEditorOpen ? `
+                <div class="pt-2 mt-1 border-t border-white/[0.07] flex flex-wrap items-center gap-2 text-[11px]">
+                    <label for="task-stats-start-date-input" class="text-slate-400 shrink-0">เริ่มนับตั้งแต่:</label>
+                    <input type="date" id="task-stats-start-date-input" value="${defaultInputDate}" class="bg-[#090C11] border border-white/[0.14] rounded-lg px-2 py-1 text-slate-100 font-mono text-[11px] focus:outline-none focus:border-amber-400">
+                    <button type="button" onclick="saveManualTaskStatsStartDate()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#090C11] font-semibold text-[11px]">บันทึก</button>
+                    ${stats.startedAt ? `<button type="button" onclick="clearManualTaskStatsStartDate()" class="px-2.5 py-1 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-300 text-[11px]">นับทั้งหมด</button>` : ''}
+                    <button type="button" onclick="toggleTaskStatsDateEditor(false)" title="ปิด" class="w-6 h-6 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-400 hover:text-white inline-flex items-center justify-center ml-auto">
+                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                    </button>
+                </div>
+            ` : '';
 
             barEl.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2343,7 +2404,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                             <i class="fa-solid fa-chart-simple text-emerald-400"></i>
                             <span>สถิติงานและการบ้านเทอมนี้</span>
                         </span>
-                        ${startedBadge}
+                        ${startedButton}
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
                         <span class="font-mono text-xs font-bold text-emerald-400">${stats.percent}%</span>
@@ -2361,6 +2422,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     <span>เสร็จแล้ว <strong class="font-mono text-emerald-400">${stats.done}</strong> ครั้ง</span>
                     <span>ค้างทำ <strong class="font-mono text-amber-300">${stats.pending}</strong> ครั้ง</span>
                 </div>
+                ${dateEditorHtml}
             `;
         }
 
