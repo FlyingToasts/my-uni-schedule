@@ -369,6 +369,28 @@
         div[id$="-modal"] {
             background-color: rgba(6, 9, 14, 0.88) !important;
         }
+
+        /* Insights Under Construction Spinning Gears */
+        @keyframes gearSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes gearSpinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        .gear-spin {
+            animation: gearSpin 6s linear infinite;
+        }
+        .gear-spin-reverse {
+            animation: gearSpinReverse 4.5s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .gear-spin,
+            .gear-spin-reverse {
+                animation: none;
+            }
+        }
     </style>
     <!-- FESTIVE_THEME_CSS_START -->
     <style id="festive-theme-style">
@@ -488,7 +510,7 @@ html.festive-theme-active #legacy-apk-update-banner::after {
 }
 
 /* Non-overflow-hidden main cards: snow ridge resting on top border + inner corner ice frost */
-html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#legacy-apk-update-banner)::before {
+html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#page-insights):not(#legacy-apk-update-banner)::before {
     content: "";
     position: absolute;
     top: -5px;
@@ -502,7 +524,7 @@ html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-clas
     background-image: var(--festive-snow-ridge-svg);
 }
 
-html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#legacy-apk-update-banner)::after {
+html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#page-insights):not(#legacy-apk-update-banner)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -523,7 +545,8 @@ html.festive-theme-active #current-class-card::before,
 html.festive-theme-active #next-class-card::before,
 html.festive-theme-active #page-class::before,
 html.festive-theme-active #page-exam::before,
-html.festive-theme-active #page-grade::before {
+html.festive-theme-active #page-grade::before,
+html.festive-theme-active #page-insights::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -610,12 +633,13 @@ html.festive-theme-active #weekly-table-scroll-wrapper div[onclick^="openCourseM
             inset 0 -1px 0 rgba(0, 0, 0, 0.45),
             0 12px 30px -14px rgba(186, 230, 253, 0.18) !important;
     }
-    html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#legacy-apk-update-banner):hover::after,
+    html.festive-theme-active main .lg-panel:not(#current-class-card):not(#next-class-card):not(#page-class):not(#page-exam):not(#page-grade):not(#page-insights):not(#legacy-apk-update-banner):hover::after,
     html.festive-theme-active #current-class-card:hover::before,
     html.festive-theme-active #next-class-card:hover::before,
     html.festive-theme-active #page-class:hover::before,
     html.festive-theme-active #page-exam:hover::before,
-    html.festive-theme-active #page-grade:hover::before {
+    html.festive-theme-active #page-grade:hover::before,
+    html.festive-theme-active #page-insights:hover::before {
         opacity: 1;
     }
     html.festive-theme-active #view-daily-container > div.group[onclick^="openCourseModal"]:hover {
@@ -1038,26 +1062,57 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             <div id="grade-page-body" class="p-4 sm:p-5 space-y-4"></div>
         </section>
 
+        <!-- Insights Page (Beta / Under Construction) -->
+        <section id="page-insights" class="hidden lg-panel bg-[#11161F] rounded-xl border border-white/[0.08] overflow-hidden">
+            <div class="min-h-[380px] sm:min-h-[440px] p-6 sm:p-10 flex flex-col items-center justify-center text-center relative">
+                <!-- Construction Icon + Spinning Gears -->
+                <div class="relative w-28 h-24 flex items-center justify-center mb-5">
+                    <div class="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shadow-[0_0_30px_-8px_rgba(245,158,11,0.35)]">
+                        <i class="fa-solid fa-person-digging text-4xl text-amber-400"></i>
+                    </div>
+                    <i class="fa-solid fa-gear gear-spin text-2xl text-slate-300/90 absolute -top-1 -right-1 drop-shadow"></i>
+                    <i class="fa-solid fa-gear gear-spin-reverse text-base text-amber-300/90 absolute bottom-1 right-0 drop-shadow"></i>
+                </div>
+
+                <!-- Beta Badge -->
+                <span class="mb-2 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                    Insights • Beta
+                </span>
+
+                <!-- Center Message -->
+                <h2 class="text-2xl sm:text-4xl font-bold font-mono tracking-tight text-white">
+                    Maybe in 2027
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-sm">
+                    หน้าข้อมูลเชิงลึกกำลังอยู่ในระหว่างการก่อสร้าง
+                </p>
+            </div>
+        </section>
+
     </main>
 
     <!-- Bottom Navigation: Liquid Glass Crystal Capsule Dock -->
     <nav class="fixed bottom-3 sm:bottom-5 inset-x-0 z-40 px-3 sm:px-4 pointer-events-none pb-[env(safe-area-inset-bottom)]">
-        <div id="liquid-bottom-dock" class="max-w-md mx-auto pointer-events-auto precision-dock p-1 rounded-full relative flex items-center overflow-hidden">
+        <div id="liquid-bottom-dock" class="max-w-lg mx-auto pointer-events-auto precision-dock p-1 rounded-full relative flex items-center overflow-hidden">
             <!-- Sliding Active Crystal Lens Indicator -->
-            <div id="liquid-nav-indicator" class="dock-indicator" style="width: calc(100% / 3); transform: translateX(0%);">
+            <div id="liquid-nav-indicator" class="dock-indicator" style="width: calc(100% / 4); transform: translateX(0%);">
                 <span class="lens-caustic"></span>
                 <span class="lens-specular"></span>
                 <span class="lens-gleam"></span>
             </div>
 
-            <button id="nav-class" onclick="setPageMode('class')" class="flex-1 py-2.5 rounded-full font-semibold text-xs sm:text-sm relative z-10 flex items-center justify-center gap-1.5 text-amber-400 overflow-hidden">
+            <button id="nav-class" onclick="setPageMode('class')" class="flex-1 py-2.5 rounded-full font-semibold text-[11px] sm:text-sm relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 text-amber-400 overflow-hidden whitespace-nowrap">
                 <i class="fa-solid fa-table-cells-large"></i> <span>ตารางเรียน</span>
             </button>
-            <button id="nav-exam" onclick="setPageMode('exam')" class="flex-1 py-2.5 rounded-full font-medium text-xs sm:text-sm relative z-10 flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden">
+            <button id="nav-exam" onclick="setPageMode('exam')" class="flex-1 py-2.5 rounded-full font-medium text-[11px] sm:text-sm relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden whitespace-nowrap">
                 <i class="fa-solid fa-file-pen"></i> <span>ตารางสอบ</span> <span id="nav-exam-dot" class="hidden w-2 h-2 rounded-full bg-orange-400"></span>
             </button>
-            <button id="nav-grade" onclick="setPageMode('grade')" class="flex-1 py-2.5 rounded-full font-medium text-xs sm:text-sm relative z-10 flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden">
+            <button id="nav-grade" onclick="setPageMode('grade')" class="flex-1 py-2.5 rounded-full font-medium text-[11px] sm:text-sm relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden whitespace-nowrap">
                 <i class="fa-solid fa-chart-line"></i> <span>เกรด</span>
+            </button>
+            <button id="nav-insights" onclick="setPageMode('insights')" class="flex-1 pt-3 pb-2 rounded-full font-medium text-[11px] sm:text-sm relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden whitespace-nowrap">
+                <span class="absolute top-0.5 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded-full bg-amber-500/20 border border-amber-400/40 text-[8px] font-mono font-bold uppercase tracking-wider text-amber-300 leading-none">Beta</span>
+                <i class="fa-solid fa-chart-pie"></i> <span>ข้อมูลเชิงลึก</span>
             </button>
         </div>
     </nav>
@@ -1231,7 +1286,11 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     <div class="text-xs font-bold text-emerald-300">ค่าเริ่มต้นเมื่อเพิ่มคาบเรียนชดเชยใหม่</div>
                     <div id="rs-mk-ctl"></div>
                 </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">การแจ้งเตือนทำงานขณะเปิดแอป/เว็บ (รวมถึงแท็บที่อยู่เบื้องหลัง หรือ PWA ที่ยังทำงานอยู่) หากปิดแอปทั้งหมด เบราว์เซอร์จะไม่สามารถแจ้งเตือนได้ เพราะยังไม่มีเซิร์ฟเวอร์ส่ง Push การตั้งค่านี้เก็บเฉพาะในอุปกรณ์เครื่องนี้ ส่วนเวลาแจ้งเตือนของแต่ละงานจะซิงก์ไปกับงาน</p>
+                <div class="space-y-1.5">
+                    <div class="text-xs font-bold text-orange-300">ค่าเริ่มต้นเมื่อเพิ่มวันสอบ (Midterm / Final) ใหม่</div>
+                    <div id="rs-exam-ctl"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">การแจ้งเตือนทำงานขณะเปิดแอป/เว็บ (รวมถึงแท็บที่อยู่เบื้องหลัง หรือ PWA ที่ยังทำงานอยู่) หากปิดแอปทั้งหมด เบราว์เซอร์จะไม่สามารถแจ้งเตือนได้ เพราะยังไม่มีเซิร์ฟเวอร์ส่ง Push ค่าตั้งเตือนล่วงหน้าเริ่มต้นและเวลาแจ้งเตือนของงาน/ประกาศ/ชดเชย/ตารางสอบจะซิงก์ผ่าน Cloud Sync อัตโนมัติ (ยกเว้นสิทธิ์แจ้งเตือนของเบราว์เซอร์ที่ต้องอนุญาตแยกแต่ละเครื่อง)</p>
             </div>
             <div class="px-5 py-3 bg-[#0E131B] border-t border-white/[0.08] flex justify-end gap-2 shrink-0">
                 <button onclick="closeReminderSettings()" class="px-4 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-200 text-xs font-medium">ยกเลิก</button>
@@ -3511,10 +3570,181 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             return out;
         }
 
+        function isAndroidWebViewApp() {
+            const ua = navigator.userAgent || '';
+            return (typeof window.WidgetBridge === 'object' && window.WidgetBridge !== null) || /;\s*wv\)/i.test(ua);
+        }
+
+        function buildMeetingLaunchInfo(rawUrl) {
+            const httpsUrl = normalizeMeetingUrl(rawUrl);
+            if (!httpsUrl) return null;
+            let u;
+            try { u = new URL(httpsUrl); } catch (e) { return null; }
+            const host = u.hostname.toLowerCase();
+            const pathAndQuery = `${u.host}${u.pathname}${u.search}${u.hash}`;
+            const fallback = encodeURIComponent(httpsUrl);
+            const platform = meetingPlatform(httpsUrl);
+
+            let pkg = '';
+            let appSchemeUrl = '';
+            let androidIntentUrl = '';
+
+            if (/(^|\.)zoom\./.test(host)) {
+                pkg = 'us.zoom.videomeetings';
+                const idMatch = u.pathname.match(/\/(?:j|s|wc\/join|w)\/(\d+)/i);
+                const pwd = u.searchParams.get('pwd') || '';
+                if (idMatch) {
+                    const confno = idMatch[1];
+                    const qs = `confno=${encodeURIComponent(confno)}${pwd ? '&pwd=' + encodeURIComponent(pwd) : ''}`;
+                    appSchemeUrl = `zoomus://zoom.us/join?${qs}`;
+                    androidIntentUrl = `intent://zoom.us/join?${qs}#Intent;scheme=zoomus;package=${pkg};S.browser_fallback_url=${fallback};end`;
+                } else {
+                    androidIntentUrl = `intent://${pathAndQuery}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${fallback};end`;
+                }
+            } else if (/(^|\.)webex\./.test(host)) {
+                pkg = 'com.cisco.webex.meetings';
+                androidIntentUrl = `intent://${pathAndQuery}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${fallback};end`;
+            } else if (/teams\.(microsoft|live)\./.test(host)) {
+                pkg = 'com.microsoft.teams';
+                appSchemeUrl = `msteams://${pathAndQuery}`;
+                androidIntentUrl = `intent://${pathAndQuery}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${fallback};end`;
+            } else if (host === 'meet.google.com') {
+                pkg = 'com.google.android.apps.tachyon';
+                androidIntentUrl = `intent://${pathAndQuery}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${fallback};end`;
+            } else {
+                const proto = u.protocol.replace(':', '') || 'https';
+                androidIntentUrl = `intent://${pathAndQuery}#Intent;scheme=${proto};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
+            }
+
+            return { httpsUrl, platform, pkg, appSchemeUrl, androidIntentUrl };
+        }
+
+        function openExternalUrlSafe(rawUrl) {
+            const url = normalizeMeetingUrl(rawUrl);
+            if (!url) return false;
+            const wb = window.WidgetBridge;
+            if (wb && typeof wb === 'object') {
+                for (const fn of ['openExternalUrl', 'openUrl', 'openBrowser', 'launchUrl']) {
+                    if (typeof wb[fn] === 'function') {
+                        try { wb[fn](url); return true; } catch (e) {}
+                    }
+                }
+            }
+            if (isAndroidWebViewApp()) {
+                window.location.assign(url);
+                return true;
+            }
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) window.location.assign(url);
+            return true;
+        }
+
+        function openMeetingLink(rawUrl, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const info = buildMeetingLaunchInfo(rawUrl);
+            if (!info) {
+                showToast('ลิงก์เข้าเรียนไม่ถูกต้อง', 'error');
+                return false;
+            }
+
+            // 1. Android APK Native Bridge (หากเวอร์ชัน APK มีฟังก์ชันเปิดลิงก์ภายนอก)
+            const wb = window.WidgetBridge;
+            if (wb && typeof wb === 'object') {
+                for (const fn of ['openExternalUrl', 'openUrl', 'openBrowser', 'launchUrl']) {
+                    if (typeof wb[fn] === 'function') {
+                        try { wb[fn](info.httpsUrl); return false; } catch (e) {}
+                    }
+                }
+            }
+
+            const ua = navigator.userAgent || '';
+            const isAndroid = /Android/i.test(ua);
+            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+            // 2. Android APK WebView: ห้ามใช้ target="_blank" เพราะ WebView บล็อก popup
+            // นำทางด้วย httpsUrl ในเฟรมหลักเพื่อให้ Android WebViewClient ส่งต่อ ACTION_VIEW -> เปิดแอป Zoom/Webex หรือ Browser
+            if (isAndroidWebViewApp()) {
+                window.location.assign(info.httpsUrl);
+                return false;
+            }
+
+            // 3. Android Browser (Chrome / Edge / Brave): ใช้ intent:// เพื่อเรียกแอป Zoom/Webex โดยตรง และ fallback เป็น Browser อัตโนมัติ
+            if (isAndroid && info.androidIntentUrl) {
+                window.location.href = info.androidIntentUrl;
+                return false;
+            }
+
+            // 4. iOS (Safari / PWA): ลองเรียก deep link ของแอป (เช่น zoomus://) และ fallback ไปที่ httpsUrl
+            if (isIOS) {
+                if (info.appSchemeUrl) {
+                    const started = Date.now();
+                    window.location.href = info.appSchemeUrl;
+                    setTimeout(() => {
+                        if (!document.hidden && Date.now() - started < 1600) {
+                            window.location.href = info.httpsUrl;
+                        }
+                    }, 900);
+                } else {
+                    window.location.href = info.httpsUrl;
+                }
+                return false;
+            }
+
+            // 5. Desktop Browser
+            const win = window.open(info.httpsUrl, '_blank', 'noopener,noreferrer');
+            if (!win) window.location.assign(info.httpsUrl);
+            return false;
+        }
+
+        function openMeetingAppDirect(rawUrl, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const info = buildMeetingLaunchInfo(rawUrl);
+            if (!info) return false;
+            const ua = navigator.userAgent || '';
+            const isAndroid = /Android/i.test(ua);
+            if (isAndroid && info.androidIntentUrl) {
+                window.location.href = info.androidIntentUrl;
+                return false;
+            }
+            if (info.appSchemeUrl) {
+                window.location.href = info.appSchemeUrl;
+                return false;
+            }
+            return openMeetingLink(info.httpsUrl, null);
+        }
+
+        function copyMeetingLink(rawUrl, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const url = normalizeMeetingUrl(rawUrl);
+            if (!url) return false;
+            if (typeof copyPlainTextWithToast === 'function') {
+                copyPlainTextWithToast(url, 'คัดลอกลิงก์เข้าเรียนแล้ว', 'ไม่สามารถคัดลอกลิงก์ได้');
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => showToast('คัดลอกลิงก์เข้าเรียนแล้ว', 'success')).catch(() => {});
+            }
+            return false;
+        }
+
         function makeupLinkHTML(mk) {
-            return mk && mk.mode === 'online' && mk.link
-                ? `<a href="${escapeHTML(mk.link)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px]"><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> เข้าเรียน ${escapeHTML(meetingPlatform(mk.link))}</a>`
-                : '';
+            if (!mk || mk.mode !== 'online' || !mk.link) return '';
+            const info = buildMeetingLaunchInfo(mk.link);
+            if (!info) return '';
+            const safeHref = escapeHTML(info.httpsUrl);
+            const hasDedicatedApp = !!info.pkg;
+            return `<span class="inline-flex items-center gap-1 flex-wrap align-middle" onclick="event.stopPropagation()">`
+                + `<a href="${safeHref}" rel="noopener noreferrer" onclick="return openMeetingLink(this.getAttribute('href'), event)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px]"><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> เข้าเรียน ${escapeHTML(info.platform)}</a>`
+                + (hasDedicatedApp ? `<button type="button" data-meeting-url="${safeHref}" onclick="return openMeetingAppDirect(this.dataset.meetingUrl, event)" title="เรียกเปิดแอป ${escapeHTML(info.platform)} โดยตรง" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-semibold text-[10px]"><i class="fa-solid fa-up-right-from-square text-[8px]"></i> เปิดแอป</button>` : '')
+                + `<button type="button" data-meeting-url="${safeHref}" onclick="return copyMeetingLink(this.dataset.meetingUrl, event)" title="คัดลอกลิงก์เข้าเรียน" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px]"><i class="fa-regular fa-copy"></i></button>`
+                + `</span>`;
         }
         function makeupDetailHTML(sess) {
             if (!sess || !sess.isMakeup || !sess.makeup) return '';
@@ -3689,6 +3919,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     renderGradePage();
                 } else if (pageMode === 'exam') {
                     renderExamPage(ctx, nowTotalSecs);
+                } else if (pageMode === 'insights') {
+                    // Static Under Construction view
                 } else if (viewMode === 'daily') {
                     renderDailyTimeline(ctx.day, ctx.isoDate, allSessions, currentSession, nextSession, nowTotalSecs);
                 } else {
@@ -5167,10 +5399,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function exportScheduleJSON() {
             try {
                 const payload = {
-                    version: 5,
+                    version: 6,
                     examPeriods: typeof examPeriods !== 'undefined' ? examPeriods : { midterm: null, final: null },
                     uniNotices: Array.isArray(uniNotices) ? uniNotices : [],
                     taskStats: sanitizeTaskStats(taskStats),
+                    reminderPrefs: sanitizeReminderPrefs(reminderPrefs),
+                    gcalSynced: typeof getAllGCalSyncInfo === 'function' ? sanitizeGCalSyncMap(getAllGCalSyncInfo()) : {},
                     exportedAt: new Date().toISOString(),
                     colorCategories: Array.isArray(colorCategories) ? colorCategories : [],
                     scheduleData: Array.isArray(scheduleData) ? scheduleData : []
@@ -5218,6 +5452,13 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     if (parsed && !Array.isArray(parsed) && parsed.taskStats) {
                         taskStats = sanitizeTaskStats(parsed.taskStats);
                         saveTaskStatsToStorage();
+                    }
+                    if (parsed && !Array.isArray(parsed) && parsed.reminderPrefs) {
+                        reminderPrefs = sanitizeReminderPrefs(parsed.reminderPrefs);
+                        try { localStorage.setItem(STORAGE_REMINDER_PREFS_KEY, JSON.stringify(reminderPrefs)); } catch (e) {}
+                    }
+                    if (parsed && !Array.isArray(parsed) && parsed.gcalSynced && typeof parsed.gcalSynced === 'object') {
+                        try { localStorage.setItem(STORAGE_GCAL_SYNC_KEY, JSON.stringify(sanitizeGCalSyncMap(parsed.gcalSynced))); } catch (e) {}
                     }
                     reconcileExams();
                     saveScheduleToStorage();
@@ -5308,7 +5549,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         let examViewType = 'midterm';
         let currentExamWeek = null;
         let examMode = false;
-        let tempExams = { midterm: { date: '', start: '', end: '', room: '' }, final: { date: '', start: '', end: '', room: '' } };
+        let tempExams = { midterm: { date: '', start: '', end: '', room: '', reminds: [] }, final: { date: '', start: '', end: '', room: '', reminds: [] } };
         let calMode = 'lab';
         let calExamType = null;
         let periodModalFromCourse = false;
@@ -5320,10 +5561,16 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function timeOverlap(a1, a2, b1, b2) { return timeToMinutes(a1) < timeToMinutes(b2) && timeToMinutes(b1) < timeToMinutes(a2); }
         const str = (v, max = 120) => typeof v === 'string' ? v.slice(0, max) : '';
 
-        function emptyExams() { return { midterm: { date: '', start: '', end: '', room: '' }, final: { date: '', start: '', end: '', room: '' } }; }
+        function emptyExams() { return { midterm: { date: '', start: '', end: '', room: '', reminds: [] }, final: { date: '', start: '', end: '', room: '', reminds: [] } }; }
         function sanitizeExam(e) {
             e = e || {};
-            return { date: isValidISO(e.date) ? e.date : '', start: TIME_RE.test(e.start) ? e.start : '', end: TIME_RE.test(e.end) ? e.end : '', room: str(e.room, 80).trim() };
+            return {
+                date: isValidISO(e.date) ? e.date : '',
+                start: TIME_RE.test(e.start) ? e.start : '',
+                end: TIME_RE.test(e.end) ? e.end : '',
+                room: str(e.room, 80).trim(),
+                reminds: sanitizeReminds(e.reminds, e.remind)
+            };
         }
         function cloneExams(x) { x = x || {}; return { midterm: sanitizeExam(x.midterm), final: sanitizeExam(x.final) }; }
         function sanitizeNote(n) {
@@ -5379,7 +5626,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             });
             return out;
         }
-        function saveExamPeriodsToStorage() { try { localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods)); } catch (e) { showToast('ไม่สามารถบันทึกช่วงสอบได้', 'error'); } triggerDebouncedCloudSync(); }
+        function saveExamPeriodsToStorage() { try { localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods)); } catch (e) { showToast('ไม่สามารถบันทึกช่วงสอบได้', 'error'); } syncNativeWidgetData(true); triggerDebouncedCloudSync(); }
         // ---------- ID + reminder helpers ----------
         function validId(v) { return typeof v === 'string' && ID_RE.test(v); }
         const MAX_REMIND_MIN = 43200; // 30 days
@@ -5418,6 +5665,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 <div id="${p}-remind-chips" class="flex flex-wrap items-center gap-1.5"></div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <select id="${p}-remind-sel" onchange="onRemindSelChange('${p}')" class="${cls}">${opts}</select>
+                    <button type="button" onclick="applyRemindPreset('${p}', [1440, 60])" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-[11px] text-amber-300 font-medium">1 วัน + 1 ชม.</button>
+                    <button type="button" onclick="applyRemindPreset('${p}', [1440, 180, 30])" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300">1 วัน + 3 ชม. + 30 น.</button>
                     <span id="${p}-remind-custom" class="hidden items-center gap-1 flex-wrap">
                         <span class="text-[11px] text-slate-400">ล่วงหน้า</span>
                         <input type="number" id="${p}-remind-d" min="0" max="30" value="0" inputmode="numeric" class="${numCls}"><span class="text-[11px] text-slate-300">วัน</span>
@@ -5429,10 +5678,21 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             </div>`;
         }
         function ensureRemindControls() {
-            [['note-remind-ctl', 'note'], ['un-remind-ctl', 'un'], ['rs-task-ctl', 'rs-task'], ['rs-uni-ctl', 'rs-uni'], ['rs-mk-ctl', 'rs-mk']].forEach(([id, p]) => {
+            [['note-remind-ctl', 'note'], ['un-remind-ctl', 'un'], ['rs-task-ctl', 'rs-task'], ['rs-uni-ctl', 'rs-uni'], ['rs-mk-ctl', 'rs-mk'], ['rs-exam-ctl', 'rs-exam']].forEach(([id, p]) => {
                 const el = document.getElementById(id);
                 if (el && !el.firstChild) { el.innerHTML = remindControlHTML(p); renderRemindChips(p); }
             });
+        }
+        function syncExamRemindFromState(p) {
+            if (p === 'exam-midterm' || p === 'exam-final') {
+                const t = p.slice(5);
+                if (tempExams && tempExams[t]) tempExams[t].reminds = getRemindValue(p);
+            }
+        }
+        function applyRemindPreset(p, list) {
+            remindState[p] = sanitizeReminds(list);
+            renderRemindChips(p);
+            syncExamRemindFromState(p);
         }
         function renderRemindChips(p) {
             const el = document.getElementById(p + '-remind-chips');
@@ -5451,11 +5711,13 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             list.push(v);
             list.sort((a, b) => b - a);
             renderRemindChips(p);
+            syncExamRemindFromState(p);
             return true;
         }
         function removeRemind(p, v) {
             remindState[p] = (remindState[p] || []).filter(x => x !== v);
             renderRemindChips(p);
+            syncExamRemindFromState(p);
         }
         function onRemindSelChange(p) {
             const sel = document.getElementById(p + '-remind-sel');
@@ -5493,20 +5755,24 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         // ---------- Reminder preferences (per device) ----------
         const STORAGE_REMINDER_PREFS_KEY = 'smart_class_reminder_prefs_v1';
         const STORAGE_REMINDER_FIRED_KEY = 'smart_class_reminders_fired_v1';
-        let reminderPrefs = { enabled: true, taskLeads: [60], uniLeads: [1440], makeupLeads: [60] };
+        let reminderPrefs = { enabled: true, taskLeads: [1440, 60], uniLeads: [1440, 60], makeupLeads: [1440, 60], examLeads: [1440, 60] };
+        function sanitizeReminderPrefs(raw) {
+            const def = { enabled: true, taskLeads: [1440, 60], uniLeads: [1440, 60], makeupLeads: [1440, 60], examLeads: [1440, 60] };
+            if (!raw || typeof raw !== 'object') return def;
+            const pick = (arrKey, legacyKey, fallback) => Array.isArray(raw[arrKey]) ? sanitizeReminds(raw[arrKey])
+                : (legacyKey in raw ? sanitizeReminds([], raw[legacyKey]) : fallback.slice());
+            return {
+                enabled: raw.enabled !== false,
+                taskLeads: pick('taskLeads', 'taskLead', [1440, 60]),
+                uniLeads: pick('uniLeads', 'uniLead', [1440, 60]),
+                makeupLeads: pick('makeupLeads', 'makeupLead', [1440, 60]),
+                examLeads: pick('examLeads', 'examLead', [1440, 60])
+            };
+        }
         function loadReminderPrefs() {
             try {
                 const raw = JSON.parse(localStorage.getItem(STORAGE_REMINDER_PREFS_KEY) || 'null');
-                if (raw && typeof raw === 'object') {
-                    const pick = (arrKey, legacyKey, def) => Array.isArray(raw[arrKey]) ? sanitizeReminds(raw[arrKey])
-                        : (legacyKey in raw ? sanitizeReminds([], raw[legacyKey]) : def.slice());
-                    reminderPrefs = {
-                        enabled: raw.enabled !== false,
-                        taskLeads: pick('taskLeads', 'taskLead', [60]),
-                        uniLeads: pick('uniLeads', 'uniLead', [1440]),
-                        makeupLeads: pick('makeupLeads', 'makeupLead', [60])
-                    };
-                }
+                if (raw && typeof raw === 'object') reminderPrefs = sanitizeReminderPrefs(raw);
             } catch (e) {}
         }
         function reminderPermissionText() {
@@ -5519,6 +5785,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             setRemindValue('rs-task', reminderPrefs.taskLeads);
             setRemindValue('rs-uni', reminderPrefs.uniLeads);
             setRemindValue('rs-mk', reminderPrefs.makeupLeads);
+            setRemindValue('rs-exam', reminderPrefs.examLeads);
             document.getElementById('rs-perm-status').innerText = reminderPermissionText();
             const m = document.getElementById('reminder-settings-modal');
             m.classList.remove('hidden'); m.classList.add('flex');
@@ -5534,9 +5801,11 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 enabled: document.getElementById('rs-enabled').checked,
                 taskLeads: getRemindValue('rs-task'),
                 uniLeads: getRemindValue('rs-uni'),
-                makeupLeads: getRemindValue('rs-mk')
+                makeupLeads: getRemindValue('rs-mk'),
+                examLeads: getRemindValue('rs-exam')
             };
             try { localStorage.setItem(STORAGE_REMINDER_PREFS_KEY, JSON.stringify(reminderPrefs)); } catch (e) {}
+            triggerDebouncedCloudSync();
             closeReminderSettings();
             showToast('บันทึกการตั้งค่าแจ้งเตือนแล้ว', 'success');
             if (reminderPrefs.enabled && 'Notification' in window && Notification.permission === 'default') requestReminderPermission();
@@ -5592,6 +5861,16 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 if (!c || dueAt === null) return;
                 push(`m:${u.id}:${mk.id}`, sanitizeReminds(mk.reminds, mk.remind), dueAt, 'เรียนชดเชย',
                     `${[c.code, c.name].filter(Boolean).join(' ')} ${mk.start}-${mk.end} · ${mk.mode === 'online' ? 'ออนไลน์' : 'ห้อง ' + (mk.room || c.room || '-')}`);
+            }));
+            scheduleData.forEach(course => ['midterm', 'final'].forEach(t => {
+                const e = course.exams && course.exams[t];
+                if (!e || !e.date || !e.start || !dateInPeriod(t, e.date)) return;
+                const dueAt = dueDateTime(e.date, e.start);
+                if (dueAt === null) return;
+                const label = EXAM_TYPES[t].label;
+                const roomTxt = e.room ? ` · ห้อง ${e.room}` : '';
+                push(`e:${course.id}:${t}`, sanitizeReminds(e.reminds, e.remind), dueAt, label,
+                    `${[course.code, course.name].filter(Boolean).join(' ')} ${e.start}${e.end ? '-' + e.end : ''}${roomTxt}`);
             }));
             return out;
         }
@@ -5696,6 +5975,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         }
         function saveUniNoticesToStorage() {
             try { localStorage.setItem(STORAGE_UNI_NOTICES_KEY, JSON.stringify(uniNotices)); } catch (e) { showToast('ไม่สามารถบันทึกประกาศมหาวิทยาลัยได้', 'error'); }
+            syncNativeWidgetData(true);
             triggerDebouncedCloudSync();
         }
         function uniNoticeLastDate(u) { return u.endDate || u.date; }
@@ -5823,7 +6103,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             (u.makeups || []).slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).forEach(m => {
                 const c = scheduleData.find(x => x.id === m.courseId);
                 const where = m.mode === 'online' ? 'ออนไลน์' + (m.link ? ' · ' + meetingPlatform(m.link) : '') : 'ห้อง ' + (m.room || (c && c.room) || '-');
-                parts.push(`<div class="text-[11px] text-sky-300"><i class="fa-solid fa-rotate mr-1"></i>ชดเชย ${escapeHTML(c ? (c.code || c.name) : '(วิชาถูกลบ)')} · ${escapeHTML(formatThaiShortDate(m.date))} ${m.start}-${m.end} · ${escapeHTML(where)}${(m.reminds && m.reminds.length) ? ' <i class="fa-solid fa-bell text-amber-400 text-[9px]"></i>' : ''}</div>`);
+                const joinBtn = (m.mode === 'online' && m.link) ? ' ' + makeupLinkHTML(m) : '';
+                parts.push(`<div class="text-[11px] text-sky-300 flex items-center gap-1.5 flex-wrap"><span><i class="fa-solid fa-rotate mr-1"></i>ชดเชย ${escapeHTML(c ? (c.code || c.name) : '(วิชาถูกลบ)')} · ${escapeHTML(formatThaiShortDate(m.date))} ${m.start}-${m.end} · ${escapeHTML(where)}${(m.reminds && m.reminds.length) ? ' <i class="fa-solid fa-bell text-amber-400 text-[9px]"></i>' : ''}</span>${joinBtn}</div>`);
             });
             return parts.length ? `<div class="space-y-0.5 pt-0.5">${parts.join('')}</div>` : '';
         }
@@ -6044,7 +6325,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 if (!e || !e.date || !e.start || !e.end || !dateInPeriod(t, e.date)) return;
                 out.push({ sessionKey: `${c.id}_exam_${t}`, courseId: c.id, examType: t, dateIso: e.date, day: parseISODateLocal(e.date).getDay(),
                     start: e.start, end: e.end, code: c.code, section: c.section || '', name: c.name, teacher: c.teacher, colorId: c.colorId, specialType: 'exam',
-                    room: e.room || 'ยังไม่ระบุห้องสอบ', roomMissing: !e.room, labBadgeText: EXAM_TYPES[t].label, isInactive: false, sessionLabel: '' });
+                    room: e.room || 'ยังไม่ระบุห้องสอบ', roomMissing: !e.room, labBadgeText: EXAM_TYPES[t].label, isInactive: false, sessionLabel: '',
+                    reminds: sanitizeReminds(e.reminds, e.remind) });
             }));
             return out;
         }
@@ -6091,8 +6373,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function setTempExam(t, f, v) { tempExams[t][f] = v; }
         function selectExamDate(iso) {
             const e = tempExams[calExamType];
+            const wasEmpty = !e.date;
             e.date = iso;
             if (!e.start && !e.end) { e.start = '09:00'; e.end = '12:00'; }
+            if (wasEmpty && (!Array.isArray(e.reminds) || !e.reminds.length)) {
+                e.reminds = (reminderPrefs.examLeads || [1440, 60]).slice();
+            }
             renderExamSection();
         }
         function openExamCalendar(t) {
@@ -6130,7 +6416,11 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         <input type="time" value="${e.end}" onchange="setTempExam('${t}','end',this.value)" class="bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none" title="เวลาเลิกสอบ">
                     </div>
                     <input type="text" value="${escapeHTML(e.room)}" oninput="setTempExam('${t}','room',this.value)" placeholder="ห้องสอบ (ยังไม่แน่ใจ ใส่ทีหลังได้)" class="w-full bg-slate-800 border border-slate-600 focus:border-orange-400 rounded-lg px-3 py-1.5 text-xs text-white outline-none">
-                    ${e.date ? `<button type="button" onclick="tempExams['${t}'].date='';renderExamSection()" class="text-[11px] text-rose-400 hover:underline">ล้างวันสอบ</button>` : ''}
+                    <div class="pt-1.5 border-t border-slate-800 space-y-1">
+                        <div class="text-[11px] text-slate-300 font-medium"><i class="fa-solid fa-bell text-orange-400 mr-1"></i>แจ้งเตือนล่วงหน้า (ได้หลายรอบ):</div>
+                        <div id="exam-${t}-remind-ctl">${remindControlHTML('exam-' + t)}</div>
+                    </div>
+                    ${e.date ? `<button type="button" onclick="tempExams['${t}'].date='';tempExams['${t}'].reminds=[];renderExamSection()" class="text-[11px] text-rose-400 hover:underline">ล้างวันสอบ</button>` : ''}
                 </div>`;
         }
         function renderExamSection() {
@@ -6141,18 +6431,25 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     <div class="text-xs font-semibold text-slate-300"><i class="fa-solid fa-file-pen text-orange-400 mr-1.5"></i> ตารางสอบ (ไม่บังคับ — ใส่ทีหลังได้)</div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${examFieldBlock('midterm')}${examFieldBlock('final')}</div>
                 </div>`;
+            ['midterm', 'final'].forEach(t => {
+                if (examPeriods[t]) {
+                    remindState['exam-' + t] = sanitizeReminds(tempExams[t] && tempExams[t].reminds);
+                    renderRemindChips('exam-' + t);
+                }
+            });
         }
         function collectExamsPayload() {
             const out = emptyExams();
             for (const t of ['midterm', 'final']) {
                 const e = tempExams[t], m = EXAM_TYPES[t];
                 const date = e.date || '', start = e.start || '', end = e.end || '', room = (e.room || '').trim();
+                const reminds = date ? sanitizeReminds(e.reminds) : [];
                 if (date) {
                     if (!dateInPeriod(t, date)) { showToast(`วัน${m.label}อยู่นอกช่วงสอบที่ตั้งไว้`, 'error'); return null; }
                     if (!start || !end) { showToast(`กรุณาระบุเวลาเริ่ม-เลิกของ${m.label}`, 'error'); return null; }
                 }
                 if (start && end && timeToMinutes(end) <= timeToMinutes(start)) { showToast(`เวลาเลิก${m.label}ต้องมากกว่าเวลาเริ่ม`, 'error'); return null; }
-                out[t] = { date, start, end, room };
+                out[t] = { date, start, end, room, reminds };
             }
             return out;
         }
@@ -6231,6 +6528,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             document.getElementById('page-class').classList.toggle('hidden', mode !== 'class');
             document.getElementById('page-exam').classList.toggle('hidden', mode !== 'exam');
             document.getElementById('page-grade').classList.toggle('hidden', mode !== 'grade');
+            const insightsEl = document.getElementById('page-insights');
+            if (insightsEl) insightsEl.classList.toggle('hidden', mode !== 'insights');
             updateTick(true);
         }
         function autoRoute() {
@@ -6437,28 +6736,30 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
 
         let lastBottomNavKey = '';
         function renderBottomNav() {
-            const targetIdx = pageMode === 'class' ? 0 : (pageMode === 'exam' ? 1 : 2);
+            const targetIdx = pageMode === 'class' ? 0 : (pageMode === 'exam' ? 1 : (pageMode === 'grade' ? 2 : 3));
             const navKey = `${targetIdx}_${!!currentExamWeek}`;
             if (navKey === lastBottomNavKey) return;
             lastBottomNavKey = navKey;
 
             const ind = document.getElementById('liquid-nav-indicator');
             if (ind) {
+                ind.style.width = 'calc(100% / 4)';
                 animateWaterDroplet(ind, targetIdx, currentBottomNavIdx);
                 currentBottomNavIdx = targetIdx;
             }
-            const setBtn = (id, isActive, activeColor) => {
+            const setBtn = (id, isActive, activeColor, extraPad = 'py-2.5') => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
                 if (isActive) {
-                    btn.className = `flex-1 py-2.5 rounded-full font-semibold text-xs sm:text-sm relative z-10 flex items-center justify-center gap-1.5 ${activeColor} overflow-hidden`;
+                    btn.className = `flex-1 ${extraPad} rounded-full font-semibold text-[11px] sm:text-sm relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 ${activeColor} overflow-hidden whitespace-nowrap`;
                 } else {
-                    btn.className = 'flex-1 py-2.5 rounded-full font-medium text-xs sm:text-sm relative z-10 flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden';
+                    btn.className = `flex-1 ${extraPad} rounded-full font-medium text-[11px] sm:text-sm relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 text-slate-400 hover:text-slate-200 overflow-hidden whitespace-nowrap`;
                 }
             };
             setBtn('nav-class', pageMode === 'class', 'text-amber-400');
             setBtn('nav-exam', pageMode === 'exam', 'text-orange-400');
             setBtn('nav-grade', pageMode === 'grade', 'text-emerald-400');
+            setBtn('nav-insights', pageMode === 'insights', 'text-sky-400', 'pt-3 pb-2');
             const dot = document.getElementById('nav-exam-dot');
             if (dot) dot.classList.toggle('hidden', !currentExamWeek);
         }
@@ -6521,7 +6822,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                             ${s.code ? `<span class="font-mono text-xs font-bold px-2 py-0.5 rounded" style="background-color:${hexToRgba(col.hex, 0.2)};color:${col.hex};border:1px solid ${hexToRgba(col.hex, 0.4)}">${escapeHTML(s.code)}</span>` : ''}
                             <h4 class="font-bold text-sm sm:text-base text-white">${escapeHTML(s.name)}</h4>${tag}
                         </div>
-                        <div class="text-xs">${room}</div>
+                        <div class="text-xs flex items-center gap-2 flex-wrap">${room}${(s.reminds && s.reminds.length) ? `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-400/35 text-orange-300" title="${escapeHTML(remindsLabel(s.reminds))}"><i class="fa-solid fa-bell text-[9px]"></i>${s.reminds.length > 1 ? `แจ้งเตือน ${s.reminds.length} รอบ` : escapeHTML(remindLabel(s.reminds[0]))}</span>` : ''}</div>
                     </div></div>`;
             };
 
@@ -6912,13 +7213,15 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         hadCloudToken = true;
                     }
                     const cloudCourses = Array.isArray(cloudData.scheduleData) ? cloudData.scheduleData : [];
+                    const hasLocalData = scheduleData.length > 0 || uniNotices.length > 0 || !!(examPeriods && (examPeriods.midterm || examPeriods.final));
+                    const hasCloudData = cloudCourses.length > 0 || (Array.isArray(cloudData.uniNotices) && cloudData.uniNotices.length > 0) || !!(cloudData.examPeriods && (cloudData.examPeriods.midterm || cloudData.examPeriods.final));
 
-                    if (scheduleData.length === 0 && cloudCourses.length > 0) {
+                    if (!hasLocalData && hasCloudData) {
                         // กรณีที่ 2: ในเครื่องนี้ว่างเปล่า (เช่น เพิ่งเปิดบนเครื่องใหม่) -> ดาวน์โหลดจาก Cloud ทันที
                         console.log('[Firebase] Local is empty. Restoring from cloud...');
                         applyCloudDataToLocal(cloudData);
                         showToast(`ดึงข้อมูลตารางเรียนจากคลาวด์สำเร็จ (${cloudCourses.length} รายวิชา)`, 'success');
-                    } else if (scheduleData.length > 0 && cloudCourses.length > 0) {
+                    } else if (hasLocalData && hasCloudData) {
                         // กรณีที่ 3: ทั้งสองฝั่งมีข้อมูล -> เช็ค timestamp เพื่อความแม่นยำ
                         const cloudTime = cloudData.clientUpdatedAt ? new Date(cloudData.clientUpdatedAt).getTime() : 0;
                         const localTime = lastCloudSyncTimestamp || 0;
@@ -7030,6 +7333,23 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     taskStats = sanitizeTaskStats(data.taskStats);
                     localStorage.setItem(STORAGE_TASK_STATS_KEY, JSON.stringify(taskStats));
                 }
+                if (data.reminderPrefs && typeof data.reminderPrefs === 'object') {
+                    reminderPrefs = sanitizeReminderPrefs(data.reminderPrefs);
+                    localStorage.setItem(STORAGE_REMINDER_PREFS_KEY, JSON.stringify(reminderPrefs));
+                }
+                if (data.gcalSynced && typeof data.gcalSynced === 'object') {
+                    localStorage.setItem(STORAGE_GCAL_SYNC_KEY, JSON.stringify(sanitizeGCalSyncMap(data.gcalSynced)));
+                }
+                if (data.customAppIcon !== undefined) {
+                    if (data.customAppIcon && typeof data.customAppIcon === 'object'
+                        && typeof data.customAppIcon.icon192 === 'string' && data.customAppIcon.icon192.startsWith('data:image/')
+                        && typeof data.customAppIcon.icon512 === 'string' && data.customAppIcon.icon512.startsWith('data:image/')) {
+                        try { localStorage.setItem(STORAGE_APP_ICON_KEY, JSON.stringify({ icon192: data.customAppIcon.icon192, icon512: data.customAppIcon.icon512 })); } catch (e) {}
+                    } else if (data.customAppIcon === null) {
+                        try { localStorage.removeItem(STORAGE_APP_ICON_KEY); } catch (e) {}
+                    }
+                    if (typeof applyDynamicManifestAndIcons === 'function') applyDynamicManifestAndIcons();
+                }
 
                 if (data.widgetSyncToken && typeof data.widgetSyncToken === 'string' && data.widgetSyncToken.length >= 24) {
                     setWidgetSyncToken(data.widgetSyncToken);
@@ -7038,6 +7358,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 syncPreferenceControls();
                 updateTick(true);
                 syncNativeWidgetData(true);
+                if (typeof checkReminders === 'function') checkReminders();
                 const iosModal = document.getElementById('ios-widget-modal');
                 if (iosModal && !iosModal.classList.contains('hidden')) {
                     if (typeof updateIosWidgetDataSummary === 'function') updateIosWidgetDataSummary();
@@ -7066,6 +7387,21 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 updateCloudSyncUI();
 
                 const nowIso = new Date().toISOString();
+                let syncCustomIcon = undefined;
+                try {
+                    const rawIconStr = localStorage.getItem(STORAGE_APP_ICON_KEY);
+                    if (!rawIconStr) {
+                        syncCustomIcon = null;
+                    } else if (rawIconStr.length <= 250000) {
+                        const parsedIcon = JSON.parse(rawIconStr);
+                        if (parsedIcon && parsedIcon.icon192 && parsedIcon.icon512) {
+                            syncCustomIcon = { icon192: parsedIcon.icon192, icon512: parsedIcon.icon512 };
+                        }
+                    } else {
+                        console.warn('[Firebase] Custom app icon exceeds 250KB; skipping icon field in cloud sync to protect Firestore 1MB limit.');
+                    }
+                } catch (e) {}
+
                 const payload = {
                     scheduleData: Array.isArray(scheduleData) ? scheduleData : [],
                     colorCategories: Array.isArray(colorCategories) ? colorCategories : [],
@@ -7075,12 +7411,17 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         weeklyLayoutMode: weeklyLayoutMode,
                         showWeekend: showWeekend
                     },
+                    reminderPrefs: sanitizeReminderPrefs(reminderPrefs),
+                    gcalSynced: typeof getAllGCalSyncInfo === 'function' ? sanitizeGCalSyncMap(getAllGCalSyncInfo()) : {},
                     taskStats: sanitizeTaskStats(taskStats),
                     widgetSyncToken: ensureWidgetSyncToken(),
                     clientUpdatedAt: nowIso,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    appVersion: "1.4.2"
+                    appVersion: "1.4.3"
                 };
+                if (syncCustomIcon !== undefined) {
+                    payload.customAppIcon = syncCustomIcon;
+                }
 
                 const docRef = firebaseDb.collection(FIREBASE_COLLECTION_USERS)
                     .doc(firebaseAuthUser.uid)
@@ -7192,23 +7533,53 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     courseMap.set(key, JSON.parse(JSON.stringify(c)));
                 });
 
-                // ผสานของจาก Cloud
+                // ผสานของจาก Cloud (รวม Notes, Exams + reminds, Credits และ Grading)
                 cloudCourses.forEach(cc => {
                     const key = cc.id || `${cc.day}_${cc.code || ''}_${cc.start || ''}_${cc.section || ''}`;
                     if (!courseMap.has(key)) {
                         courseMap.set(key, JSON.parse(JSON.stringify(cc)));
                     } else {
-                        // ถ้ารายวิชาซ้ำกัน ให้ผสาน Notes / Tasks เข้าด้วยกัน
                         const existing = courseMap.get(key);
+                        // 1.1 ผสาน Notes / Tasks พร้อม reminds
                         const existingNotes = Array.isArray(existing.notes) ? existing.notes : [];
                         const cloudNotes = Array.isArray(cc.notes) ? cc.notes : [];
                         const noteMap = new Map();
                         existingNotes.forEach(n => noteMap.set(n.id || (n.text + n.date), n));
                         cloudNotes.forEach(n => {
                             const nkey = n.id || (n.text + n.date);
-                            if (!noteMap.has(nkey)) noteMap.set(nkey, n);
+                            if (!noteMap.has(nkey)) {
+                                noteMap.set(nkey, n);
+                            } else {
+                                const exN = noteMap.get(nkey);
+                                const mergedReminds = sanitizeReminds([
+                                    ...sanitizeReminds(exN.reminds, exN.remind),
+                                    ...sanitizeReminds(n.reminds, n.remind)
+                                ]);
+                                exN.reminds = mergedReminds;
+                                if (!exN.time && n.time) exN.time = n.time;
+                                exN.done = Boolean(exN.done || n.done);
+                            }
                         });
                         existing.notes = Array.from(noteMap.values());
+
+                        // 1.2 ผสานตารางสอบ Midterm / Final พร้อม reminds
+                        const exExams = cloneExams(existing.exams);
+                        const clExams = cloneExams(cc.exams);
+                        ['midterm', 'final'].forEach(t => {
+                            if (!exExams[t].date && clExams[t].date) {
+                                exExams[t] = clExams[t];
+                            } else if (exExams[t].date && clExams[t].date) {
+                                if (!exExams[t].room && clExams[t].room) exExams[t].room = clExams[t].room;
+                                exExams[t].reminds = sanitizeReminds([...exExams[t].reminds, ...clExams[t].reminds]);
+                            }
+                        });
+                        existing.exams = exExams;
+
+                        // 1.3 ผสานหน่วยกิตและคะแนน/เกณฑ์เกรด (ถ้าในเครื่องยังว่าง)
+                        if (!existing.credit && cc.credit) existing.credit = sanitizeCredit(cc.credit);
+                        const exGr = sanitizeGrading(existing.grading);
+                        const clGr = sanitizeGrading(cc.grading);
+                        if (!exGr.components.length && clGr.components.length) existing.grading = clGr;
                     }
                 });
 
@@ -7216,25 +7587,39 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
 
                 // 2. รวมหมวดสี
                 const colorMap = new Map();
-                colorCategories.forEach(col => colorMap.set(col.id || col.name, col));
+                colorCategories.forEach(col => colorMap.set(col.id || col.label, col));
                 if (Array.isArray(cloudData.colorCategories)) {
                     cloudData.colorCategories.forEach(col => {
-                        const ckey = col.id || col.name;
+                        const ckey = col.id || col.label;
                         if (!colorMap.has(ckey)) colorMap.set(ckey, col);
                     });
                 }
                 colorCategories = Array.from(colorMap.values()).map(sanitizeColor).filter(Boolean);
 
-                // 3. รวมช่วงสอบ
-                if (cloudData.examPeriods && (!examPeriods.midterm && !examPeriods.final)) {
-                    examPeriods = sanitizeExamPeriods(cloudData.examPeriods);
+                // 3. รวมช่วงสอบ (แยกเช็ค Midterm และ Final อิสระ)
+                if (cloudData.examPeriods) {
+                    const cloudEp = sanitizeExamPeriods(cloudData.examPeriods);
+                    if (!examPeriods.midterm && cloudEp.midterm) examPeriods.midterm = cloudEp.midterm;
+                    if (!examPeriods.final && cloudEp.final) examPeriods.final = cloudEp.final;
                 }
 
-                // 3.5 รวมประกาศมหาวิทยาลัย (รวมตาม id)
+                // 3.5 รวมประกาศมหาวิทยาลัย + ผสานคาบเรียนชดเชย (makeups), ยกเว้นรายวิชา และ reminds
                 if (Array.isArray(cloudData.uniNotices)) {
                     const uMap = new Map();
-                    uniNotices.forEach(u => uMap.set(u.id, u));
-                    sanitizeUniNotices(cloudData.uniNotices).forEach(u => { if (!uMap.has(u.id)) uMap.set(u.id, u); });
+                    uniNotices.forEach(u => uMap.set(u.id, JSON.parse(JSON.stringify(u))));
+                    sanitizeUniNotices(cloudData.uniNotices).forEach(u => {
+                        if (!uMap.has(u.id)) {
+                            uMap.set(u.id, u);
+                        } else {
+                            const exU = uMap.get(u.id);
+                            exU.exceptCourseIds = Array.from(new Set([...(exU.exceptCourseIds || []), ...(u.exceptCourseIds || [])]));
+                            exU.reminds = sanitizeReminds([...(exU.reminds || []), ...(u.reminds || [])]);
+                            const mMap = new Map();
+                            (exU.makeups || []).forEach(m => mMap.set(m.id, m));
+                            (u.makeups || []).forEach(m => { if (!mMap.has(m.id)) mMap.set(m.id, m); });
+                            exU.makeups = Array.from(mMap.values());
+                        }
+                    });
                     uniNotices = Array.from(uMap.values());
                 }
 
@@ -7257,17 +7642,55 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     };
                 }
 
+                // 5. รวมค่าตั้งแจ้งเตือนเริ่มต้น (reminderPrefs)
+                if (cloudData.reminderPrefs && typeof cloudData.reminderPrefs === 'object') {
+                    const cloudRp = sanitizeReminderPrefs(cloudData.reminderPrefs);
+                    const localRp = sanitizeReminderPrefs(reminderPrefs);
+                    reminderPrefs = {
+                        enabled: localRp.enabled,
+                        taskLeads: localRp.taskLeads.length ? localRp.taskLeads : cloudRp.taskLeads,
+                        uniLeads: localRp.uniLeads.length ? localRp.uniLeads : cloudRp.uniLeads,
+                        makeupLeads: localRp.makeupLeads.length ? localRp.makeupLeads : cloudRp.makeupLeads,
+                        examLeads: localRp.examLeads.length ? localRp.examLeads : cloudRp.examLeads
+                    };
+                }
+
+                // 6. รวมสถานะการลง Google Calendar (gcalSynced)
+                if (cloudData.gcalSynced && typeof cloudData.gcalSynced === 'object') {
+                    const mergedGcal = sanitizeGCalSyncMap(getAllGCalSyncInfo());
+                    const cloudGcal = sanitizeGCalSyncMap(cloudData.gcalSynced);
+                    Object.entries(cloudGcal).forEach(([k, v]) => {
+                        if (!mergedGcal[k] || (v.updatedAt || 0) > (mergedGcal[k].updatedAt || 0)) {
+                            mergedGcal[k] = v;
+                        }
+                    });
+                    localStorage.setItem(STORAGE_GCAL_SYNC_KEY, JSON.stringify(mergedGcal));
+                }
+
+                // 7. รวมไอคอนแอปที่ตั้งเอง (ถ้าเครื่องนี้ยังไม่ได้ตั้ง)
+                if (!localStorage.getItem(STORAGE_APP_ICON_KEY) && cloudData.customAppIcon
+                    && typeof cloudData.customAppIcon.icon192 === 'string' && cloudData.customAppIcon.icon192.startsWith('data:image/')
+                    && typeof cloudData.customAppIcon.icon512 === 'string' && cloudData.customAppIcon.icon512.startsWith('data:image/')) {
+                    try {
+                        localStorage.setItem(STORAGE_APP_ICON_KEY, JSON.stringify({ icon192: cloudData.customAppIcon.icon192, icon512: cloudData.customAppIcon.icon512 }));
+                        if (typeof applyDynamicManifestAndIcons === 'function') applyDynamicManifestAndIcons();
+                    } catch (e) {}
+                }
+
                 // บันทึกและอัปเดตทุกอย่าง
                 localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(scheduleData));
                 localStorage.setItem(STORAGE_COLORS_KEY, JSON.stringify(colorCategories));
                 localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods));
                 localStorage.setItem(STORAGE_UNI_NOTICES_KEY, JSON.stringify(uniNotices));
+                localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({ weeklyLayoutMode, showWeekend }));
                 localStorage.setItem(STORAGE_TASK_STATS_KEY, JSON.stringify(taskStats));
+                localStorage.setItem(STORAGE_REMINDER_PREFS_KEY, JSON.stringify(reminderPrefs));
 
                 postLoadSanitize();
                 syncPreferenceControls();
                 updateTick(true);
                 syncNativeWidgetData(true);
+                if (typeof checkReminders === 'function') checkReminders();
 
                 // ส่งข้อมูลที่ผสานแล้วขึ้น Cloud
                 await uploadScheduleToCloud(false);
@@ -7686,16 +8109,32 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             return all[itemId] || null;
         }
 
+        function sanitizeGCalSyncMap(raw) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+            const out = {};
+            Object.entries(raw).slice(0, 500).forEach(([k, v]) => {
+                if (!k || typeof k !== 'string' || k.length > 160 || !v || typeof v !== 'object') return;
+                out[k] = {
+                    isApi: Boolean(v.isApi),
+                    eventId: (typeof v.eventId === 'string' && v.eventId.length <= 200) ? v.eventId : null,
+                    updatedAt: Number.isFinite(Number(v.updatedAt)) ? Number(v.updatedAt) : Date.now()
+                };
+            });
+            return out;
+        }
+
         function markGCalItemAsSynced(itemId, info) {
             const all = getAllGCalSyncInfo();
             all[itemId] = { ...info, updatedAt: Date.now() };
             localStorage.setItem(STORAGE_GCAL_SYNC_KEY, JSON.stringify(all));
+            triggerDebouncedCloudSync();
         }
 
         function removeGCalSyncInfo(itemId) {
             const all = getAllGCalSyncInfo();
             delete all[itemId];
             localStorage.setItem(STORAGE_GCAL_SYNC_KEY, JSON.stringify(all));
+            triggerDebouncedCloudSync();
         }
 
         // --- Google Calendar API & OAuth Helpers ---
@@ -8243,7 +8682,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 await insertGoogleCalendarApiEvent(item);
             } else {
                 const url = buildGoogleCalendarUrl(item);
-                window.open(url, '_blank');
+                openExternalUrlSafe(url);
                 markGCalItemAsSynced(item.id, { isApi: false, eventId: null });
                 renderCalendarExportList();
                 showToast(`เปิด Google Calendar สำหรับ "${item.code || item.name}" แล้ว (ทำเครื่องหมายว่าเพิ่มแล้ว)`, 'success');
@@ -9214,6 +9653,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 ]);
                 localStorage.setItem(STORAGE_APP_ICON_KEY, JSON.stringify({ icon192, icon512 }));
                 applyDynamicManifestAndIcons();
+                if (typeof triggerDebouncedCloudSync === 'function') triggerDebouncedCloudSync();
                 showToast('เปลี่ยนไอคอนแอปแล้ว! กด "ติดตั้งแอป" เพื่อเพิ่มลงหน้าจอโฮมได้เลย', 'success');
             } catch (err) {
                 console.error('Custom app icon processing failed:', err);
@@ -9225,6 +9665,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         function resetCustomAppIcon() {
             localStorage.removeItem(STORAGE_APP_ICON_KEY);
             applyDynamicManifestAndIcons();
+            if (typeof triggerDebouncedCloudSync === 'function') triggerDebouncedCloudSync();
             showToast('รีเซ็ตกลับเป็นไอคอนเริ่มต้นเรียบร้อยแล้ว', 'info');
         }
 
