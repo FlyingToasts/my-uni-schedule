@@ -881,6 +881,14 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                             ค้างทำทั้งหมด
                         </button>
                     </div>
+                    <button onclick="openReminderSettings()" title="ตั้งค่าการแจ้งเตือน" class="px-3 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-amber-500/30 text-slate-200 font-medium text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-bell text-amber-400"></i>
+                        <span>แจ้งเตือน</span>
+                    </button>
+                    <button onclick="openUniNoticeModal()" class="px-3 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-violet-500/30 text-slate-200 font-medium text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-columns text-violet-400"></i>
+                        <span>ประกาศมหาวิทยาลัย</span>
+                    </button>
                     <button onclick="openQuickAddNotePicker()" class="px-3 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.1] text-slate-200 font-medium text-xs flex items-center gap-1.5">
                         <i class="fa-solid fa-note-sticky text-amber-400"></i>
                         <span>เพิ่มโน้ต / งาน</span>
@@ -996,6 +1004,9 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-600 inline-block"></span> เรียนจบแล้ว</span>
                     </div>
                 </div>
+
+                <!-- University-wide notice banner for the selected day -->
+                <div id="uni-day-banner" class="hidden space-y-2"></div>
 
                 <!-- View 1: Daily Timeline Container -->
                 <div id="view-daily-container" class="space-y-3">
@@ -1121,6 +1132,23 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                             <label id="note-date-label" class="text-xs text-slate-300 whitespace-nowrap font-medium">วันที่กำหนดส่ง:</label>
                             <input type="date" id="note-date-input" class="bg-slate-800 border border-slate-600 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none flex-1">
                         </div>
+                        <div id="note-time-row" class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <label class="text-xs text-slate-300 whitespace-nowrap font-medium">เวลากำหนดส่ง <span class="text-slate-500 font-normal">(ไม่บังคับ):</span></label>
+                            <div class="flex items-center gap-1.5 flex-wrap flex-1">
+                                <input type="time" id="note-time-input" class="bg-slate-800 border border-slate-600 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none w-32">
+                                <button type="button" onclick="setNoteTime('12:00')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 font-mono">12:00</button>
+                                <button type="button" onclick="setNoteTime('16:30')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 font-mono">16:30</button>
+                                <button type="button" onclick="setNoteTime('23:59')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-300 font-mono">23:59</button>
+                                <button type="button" onclick="setNoteTime('')" class="px-2 py-1 rounded-lg text-[11px] text-slate-400 hover:text-white underline">ล้างเวลา</button>
+                            </div>
+                        </div>
+                        <div id="note-remind-row" class="flex flex-col sm:flex-row sm:items-start gap-2">
+                            <label class="text-xs text-slate-300 whitespace-nowrap font-medium sm:pt-1.5"><i class="fa-solid fa-bell text-amber-400 mr-1"></i>แจ้งเตือนล่วงหน้า:</label>
+                            <div class="flex-1 space-y-1">
+                                <div id="note-remind-ctl"></div>
+                                <p class="text-[10px] text-slate-500">ถ้าไม่ใส่เวลากำหนดส่ง จะนับจาก 08:00 ของวันนั้น</p>
+                            </div>
+                        </div>
                         <div id="note-quick-date-buttons" class="flex flex-wrap items-center gap-1.5">
                             <!-- Filled dynamically by JS based on all class days of the course -->
                         </div>
@@ -1168,6 +1196,143 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         </div>
     </div>
 
+
+    <!-- Modal: Reminder settings -->
+    <div id="reminder-settings-modal" class="fixed inset-0 z-[57] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-base text-white flex items-center gap-2"><i class="fa-solid fa-bell text-amber-400"></i> ตั้งค่าการแจ้งเตือน</h3>
+                <button onclick="closeReminderSettings()" class="text-slate-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar text-sm">
+                <label class="flex items-center justify-between gap-3 bg-slate-800/70 border border-slate-700/80 rounded-xl px-4 py-3 cursor-pointer">
+                    <span class="text-xs font-semibold text-slate-100">เปิดการแจ้งเตือนบนอุปกรณ์นี้</span>
+                    <input type="checkbox" id="rs-enabled" class="w-4 h-4 accent-amber-500">
+                </label>
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl px-4 py-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-300">การแจ้งเตือนของเบราว์เซอร์:</span>
+                        <span id="rs-perm-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300">-</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="requestReminderPermission()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">อนุญาตการแจ้งเตือน</button>
+                        <button type="button" onclick="sendTestReminder()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200">ทดสอบแจ้งเตือน</button>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="text-xs font-bold text-amber-300">ค่าเริ่มต้นเมื่อเพิ่มงาน / การบ้านใหม่</div>
+                    <div id="rs-task-ctl"></div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="text-xs font-bold text-violet-300">ค่าเริ่มต้นเมื่อเพิ่มประกาศมหาวิทยาลัยใหม่</div>
+                    <div id="rs-uni-ctl"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">การแจ้งเตือนทำงานขณะเปิดแอป/เว็บ (รวมถึงแท็บที่อยู่เบื้องหลัง หรือ PWA ที่ยังทำงานอยู่) หากปิดแอปทั้งหมด เบราว์เซอร์จะไม่สามารถแจ้งเตือนได้ เพราะยังไม่มีเซิร์ฟเวอร์ส่ง Push การตั้งค่านี้เก็บเฉพาะในอุปกรณ์เครื่องนี้ ส่วนเวลาแจ้งเตือนของแต่ละงานจะซิงก์ไปกับงาน</p>
+            </div>
+            <div class="px-5 py-3 bg-[#0E131B] border-t border-white/[0.08] flex justify-end gap-2 shrink-0">
+                <button onclick="closeReminderSettings()" class="px-4 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-slate-200 text-xs font-medium">ยกเลิก</button>
+                <button onclick="saveReminderSettings()" class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: University-wide Notices (holidays / academic calendar / announcements) -->
+    <div id="uni-notice-modal" class="fixed inset-0 z-[56] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between shrink-0">
+                <div class="min-w-0">
+                    <h3 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                        <i class="fa-solid fa-building-columns text-violet-400"></i> ประกาศจากมหาวิทยาลัย
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">วันหยุด ปฏิทินวิชาการ และประกาศส่วนกลาง (ไม่ผูกกับรายวิชา)</p>
+                </div>
+                <button onclick="closeUniNoticeModal()" class="text-slate-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-700 transition-all shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar flex-grow text-sm">
+                <form onsubmit="return false" class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 space-y-3">
+                    <input type="hidden" id="un-edit-id">
+                    <input type="hidden" id="un-kind-input" value="holiday">
+                    <div class="flex items-center justify-between">
+                        <span id="un-form-heading" class="text-xs font-bold text-violet-300 flex items-center gap-1.5"><i class="fa-solid fa-plus-circle"></i> เพิ่มประกาศใหม่</span>
+                        <button type="button" id="un-cancel-edit" onclick="resetUniNoticeForm()" class="hidden text-xs text-slate-400 hover:text-white underline">ยกเลิกการแก้ไข</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="un-kind-btn-holiday" onclick="selectUniKind('holiday')" class="p-2.5 rounded-xl border text-left flex flex-col gap-1">
+                            <span class="text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-umbrella-beach text-rose-400"></i> วันหยุด</span>
+                            <span class="text-[10px] text-slate-400 leading-tight">วันหยุดราชการ / มอ.</span>
+                        </button>
+                        <button type="button" id="un-kind-btn-academic" onclick="selectUniKind('academic')" class="p-2.5 rounded-xl border text-left flex flex-col gap-1">
+                            <span class="text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-violet-400"></i> วิชาการ</span>
+                            <span class="text-[10px] text-slate-400 leading-tight">ลงทะเบียน / ถอน / สอบ</span>
+                        </button>
+                        <button type="button" id="un-kind-btn-other" onclick="selectUniKind('other')" class="p-2.5 rounded-xl border text-left flex flex-col gap-1">
+                            <span class="text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-bullhorn text-sky-400"></i> อื่นๆ</span>
+                            <span class="text-[10px] text-slate-400 leading-tight">ประกาศทั่วไป</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-2 bg-slate-900/70 p-2.5 rounded-xl border border-slate-700/70">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 text-xs text-slate-300">
+                                <span class="whitespace-nowrap font-medium">วันที่:</span>
+                                <input type="date" id="un-date-input" class="bg-slate-800 border border-slate-600 focus:border-violet-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none flex-1 min-w-0">
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-slate-300">
+                                <span class="whitespace-nowrap font-medium">ถึงวันที่:</span>
+                                <input type="date" id="un-end-input" class="bg-slate-800 border border-slate-600 focus:border-violet-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none flex-1 min-w-0">
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <label class="flex items-center gap-2 text-xs text-slate-300">
+                                <span class="whitespace-nowrap font-medium">เวลา <span class="text-slate-500 font-normal">(ไม่บังคับ):</span></span>
+                                <input type="time" id="un-time-input" class="bg-slate-800 border border-slate-600 focus:border-violet-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none w-32">
+                            </label>
+                            <span class="text-[11px] text-slate-500">เว้น "ถึงวันที่" ไว้ถ้าเป็นวันเดียว · ใส่เวลาได้เมื่อเป็นวันเดียว</span>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-2 text-xs text-slate-200 bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2 cursor-pointer">
+                        <input type="checkbox" id="un-cancel-classes" class="w-4 h-4 rounded accent-rose-500">
+                        <span><i class="fa-solid fa-calendar-xmark text-rose-400 mr-1"></i>งดคลาสทุกวิชาในวัน/ช่วงนี้ (ติดป้าย "งดคลาส" ให้อัตโนมัติ)</span>
+                    </label>
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2">
+                        <span class="text-xs text-slate-300 whitespace-nowrap font-medium sm:pt-1.5"><i class="fa-solid fa-bell text-violet-400 mr-1"></i>แจ้งเตือนล่วงหน้า:</span>
+                        <div class="flex-1 space-y-1">
+                            <div id="un-remind-ctl"></div>
+                            <p class="text-[10px] text-slate-500">ถ้าไม่ใส่เวลา จะนับจาก 08:00 ของวันแรก</p>
+                        </div>
+                    </div>
+                    <textarea id="un-text-input" rows="2" maxlength="300" placeholder="เช่น หยุดวันมาฆบูชา / กำหนดวันสุดท้ายของการลงทะเบียนเรียน..." class="w-full bg-slate-900 border border-slate-700 focus:border-violet-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none resize-none"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" id="un-save-btn" onclick="saveUniNotice()" class="px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs shadow transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> บันทึกประกาศ
+                        </button>
+                    </div>
+                </form>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-violet-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-list mr-1.5"></i> ประกาศที่ยังไม่ผ่าน (<span id="un-upcoming-count">0</span>)</span>
+                    </div>
+                    <div id="un-upcoming-list" class="space-y-2"></div>
+                </div>
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                    <div class="text-xs font-bold text-slate-400 flex items-center justify-between">
+                        <span><i class="fa-solid fa-clock-rotate-left mr-1.5"></i> ผ่านไปแล้ว (<span id="un-past-count">0</span>)</span>
+                    </div>
+                    <div id="un-past-list" class="space-y-2 opacity-70"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-[#0E131B] border-t border-white/[0.08] flex justify-end shrink-0">
+                <button onclick="closeUniNoticeModal()" class="px-4 py-2 rounded-lg bg-[#171E2A] hover:bg-[#1E2736] border border-white/[0.08] text-white text-xs font-semibold">เสร็จสิ้น</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal: Quick Course Picker for Adding Note -->
     <div id="quick-note-picker-modal" class="fixed inset-0 z-[54] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
@@ -1798,7 +1963,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 if (!(w > 0 && w <= 100)) return null;
                 let sc = '';
                 if (c.score !== '' && c.score != null && Number.isFinite(Number(c.score))) sc = Math.min(Math.max(Number(c.score), 0), w);
-                return { id: ID_RE.test(c.id) ? c.id : newId('g'), name: str(c.name, 40).trim() || 'ส่วนคะแนน', weight: Math.round(w * 100) / 100, score: sc === '' ? '' : Math.round(sc * 100) / 100 };
+                return { id: validId(c.id) ? c.id : newId('g'), name: str(c.name, 40).trim() || 'ส่วนคะแนน', weight: Math.round(w * 100) / 100, score: sc === '' ? '' : Math.round(sc * 100) / 100 };
             }).filter(Boolean) : [];
             let cutoffs = { ...DEFAULT_CUTOFFS };
             const src = g.cutoffs || {};
@@ -2041,6 +2206,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 if (!document.hidden) updateTick(false);
             });
             setInterval(() => updateTick(false), 1000);
+            // Reminders run on their own timer so they still fire when the tab is in the background
+            loadReminderPrefs();
+            ensureRemindControls();
+            setTimeout(checkReminders, 2000);
+            setInterval(checkReminders, 20000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
         };
 
         function loadAllFromStorage() {
@@ -2123,7 +2294,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             const tasks = [];
             scheduleData.forEach(course => getCourseNotes(course).forEach(note => {
                 if (!note || note.type === 'permanent' || note.type === 'cancel' || !note.date || note.done) return;
-                tasks.push({ id: String(note.id || ''), date: note.date,
+                tasks.push({ id: String(note.id || ''), date: note.date, time: note.time || '',
                     title: String(note.text || 'งานที่ต้องทำ'), type: String(note.type || 'homework'),
                     course: [course.code, course.name].filter(Boolean).join(' ') });
             }));
@@ -2296,8 +2467,31 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             return Array.isArray(course?.notes) ? course.notes : [];
         }
 
+        // Sort key: date, then due time (notes without a time go last within the day)
+        function noteSortKey(n) { return (n.date || '') + ' ' + (n.time || '99:99'); }
+        // Overdue = past the date, or today and past the due time (when one is set)
+        function isNoteOverdue(n, ctx) {
+            if (!n || n.type === 'cancel' || n.done || !n.date) return false;
+            if (n.date < ctx.isoDate) return true;
+            if (n.date === ctx.isoDate && n.time && TIME_RE.test(n.time)) {
+                return timeToMinutes(n.time) < (ctx.hours * 60 + ctx.minutes);
+            }
+            return false;
+        }
+        function minutesToHHMM(m) {
+            m = Math.max(0, Math.min(1439, Math.round(m)));
+            return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        }
+        function setNoteTime(v) { document.getElementById('note-time-input').value = v || ''; }
+
         function getCancelNoteForDate(course, dateIso) {
-            return getCourseNotes(course).find(n => n.type === 'cancel' && n.date === dateIso) || null;
+            const own = getCourseNotes(course).find(n => n.type === 'cancel' && n.date === dateIso);
+            if (own) return own;
+            // University-wide holiday/notice that cancels every class on this date
+            const uni = (typeof uniNotices !== 'undefined' && Array.isArray(uniNotices))
+                ? uniNotices.find(u => u.cancelClasses && dateIso >= u.date && dateIso <= (u.endDate || u.date))
+                : null;
+            return uni ? { id: 'uni_' + uni.id, type: 'cancel', date: dateIso, text: 'งดคลาส (มหาวิทยาลัย): ' + uni.text, auto: true } : null;
         }
 
         // Get all distinct teaching days of a course (main day + extra sessions)
@@ -2663,13 +2857,22 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
 
             const weekItems = allDated
                 .filter(n => n.date >= bounds.startIso && n.date <= bounds.endIso)
-                .sort((a, b) => a.date.localeCompare(b.date));
+                .sort((a, b) => noteSortKey(a).localeCompare(noteSortKey(b)));
 
             const pendingAll = allDated
                 .filter(n => n.type !== 'cancel' && !n.done)
-                .sort((a, b) => a.date.localeCompare(b.date));
+                .sort((a, b) => noteSortKey(a).localeCompare(noteSortKey(b)));
 
-            const displayItems = summaryFilterMode === 'week' ? weekItems : pendingAll;
+            const uniWeek = uniNotices
+                .filter(u => uniNoticeOverlaps(u, bounds.startIso, bounds.endIso))
+                .map(u => ({ ...u, isUni: true }));
+            const uniSortKey = (x) => {
+                const d = x.isUni ? (x.date < bounds.startIso ? bounds.startIso : x.date) : x.date;
+                return d + ' ' + (x.isUni ? '0' : '1') + ' ' + (x.time || '99:99');
+            };
+            const displayItems = summaryFilterMode === 'week'
+                ? [...weekItems, ...uniWeek].sort((a, b) => uniSortKey(a).localeCompare(uniSortKey(b)))
+                : pendingAll;
 
             const weekTasksCount = weekItems.filter(n => n.type !== 'cancel').length;
             const weekDoneCount = weekItems.filter(n => n.type !== 'cancel' && n.done).length;
@@ -2679,11 +2882,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700/80 text-slate-300">
                     งานสัปดาห์นี้: <strong class="text-white">${weekTasksCount}</strong> (เสร็จแล้ว <strong class="text-emerald-400">${weekDoneCount}</strong>)
                 </span>
+                ${uniWeek.length > 0 ? `<span class="px-2 py-0.5 rounded-md bg-violet-950/50 border border-violet-500/30 text-violet-300 font-semibold"><i class="fa-solid fa-building-columns mr-1"></i>ประกาศมหาวิทยาลัย ${uniWeek.length} รายการ</span>` : ''}
                 ${weekCancelCount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold"><i class="fa-solid fa-calendar-xmark mr-1"></i>งดคลาส ${weekCancelCount} รายการ</span>` : ''}
                 ${pendingAll.length > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amber-950/40 border border-amber-500/30 text-amber-300">ค้างทำรวมทุกสัปดาห์: <strong>${pendingAll.length}</strong></span>` : ''}
             `;
 
-            if (scheduleData.length === 0) {
+            if (scheduleData.length === 0 && uniWeek.length === 0) {
                 listEl.innerHTML = `
                     <div class="py-6 text-center bg-slate-900/40 rounded-xl border border-dashed border-slate-700 text-xs text-slate-400">
                         เพิ่มรายวิชาก่อน เพื่อบันทึกการบ้าน โน้ตถาวร หรือประกาศหยุดเรียน
@@ -2706,6 +2910,29 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             }
 
             listEl.innerHTML = displayItems.map(item => {
+                if (item.isUni) {
+                    const um = UNI_KINDS[item.kind] || UNI_KINDS.other;
+                    const uActive = uniNoticeCoversDate(item, ctx.isoDate);
+                    return `
+                        <div class="rounded-xl border p-3 transition-all flex items-start sm:items-center justify-between gap-3 ${uActive ? 'bg-violet-950/30 border-violet-500/40' : 'bg-slate-900/75 border-slate-700/80 hover:border-slate-500'}" style="border-left: 4px solid #a78bfa;">
+                            <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                                <div class="w-5 h-5 mt-0.5 sm:mt-0 rounded-md bg-violet-500/20 border border-violet-500/50 text-violet-300 flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-building-columns"></i></div>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${um.badgeClass}"><i class="fa-solid ${um.icon} mr-1"></i>${um.label}</span>
+                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300">มหาวิทยาลัย</span>
+                                        <span class="text-[11px] font-mono ${uActive ? 'text-violet-200 font-bold' : 'text-slate-400'}"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(uniNoticeDateLabel(item))}
+                                            ${uActive ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-violet-500 text-slate-950 font-bold">วันนี้</span>' : ''}</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-100 break-words">${escapeHTML(item.text)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openUniNoticeModal('${item.id}')" title="แก้ไขประกาศ" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-amber-400"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteUniNotice('${item.id}')" title="ลบประกาศ" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 border border-slate-700 text-[11px] text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>`;
+                }
                 const colObj = getColorObj(item.colorId);
                 const meta = NOTE_TYPES[item.type] || NOTE_TYPES.homework;
                 const isCancel = item.type === 'cancel';
@@ -2713,7 +2940,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 const dObj = parseISODateLocal(item.date);
                 const dayLabel = dObj ? getDayName(dObj.getDay()) : '';
                 const isTodayItem = item.date === ctx.isoDate;
-                const isOverdue = !isCancel && !isDone && item.date < ctx.isoDate;
+                const isOverdue = isNoteOverdue(item, ctx);
 
                 const rowClass = isCancel
                     ? 'bg-rose-950/25 border-rose-500/40'
@@ -2740,7 +2967,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                                         ${item.courseCode ? escapeHTML(item.courseCode) + ' ' : ''}${escapeHTML(item.courseName)}
                                     </span>
                                     <span class="text-[11px] font-mono ${isTodayItem ? 'text-amber-300 font-bold' : isOverdue ? 'text-rose-300 font-semibold' : 'text-slate-400'}">
-                                        <i class="fa-regular fa-calendar mr-1"></i>${dayLabel} ${formatThaiShortDate(item.date)}
+                                        <i class="fa-regular fa-calendar mr-1"></i>${dayLabel} ${formatThaiShortDate(item.date)}${item.time ? ` <i class="fa-regular fa-clock ml-1.5 mr-0.5"></i>${item.time} น.` : ''}${item.remind != null ? ` <i class="fa-solid fa-bell text-amber-400 ml-1.5" title="${escapeHTML(remindLabel(item.remind))}"></i>` : ''}
                                         ${isTodayItem ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">วันนี้</span>' : ''}
                                         ${isOverdue ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 border border-rose-500/40">เลยกำหนด</span>' : ''}
                                     </span>
@@ -2887,6 +3114,13 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 }
             });
 
+            const timeRow = document.getElementById('note-time-row');
+            const hasTimeField = type === 'homework' || type === 'announcement';
+            if (timeRow) timeRow.classList.toggle('hidden', !hasTimeField);
+            const remindRow = document.getElementById('note-remind-row');
+            if (remindRow) remindRow.classList.toggle('hidden', !hasTimeField);
+            if (!hasTimeField) document.getElementById('note-time-input').value = '';
+
             const dateRow = document.getElementById('note-date-row');
             const dateLabel = document.getElementById('note-date-label');
             if (type === 'permanent') {
@@ -2917,9 +3151,12 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         }
 
         function resetCourseNoteForm() {
+            ensureRemindControls();
+            setRemindValue('note', reminderPrefs.taskLead);
             document.getElementById('note-edit-id').value = '';
             document.getElementById('note-text-input').value = '';
             document.getElementById('note-date-input').value = '';
+            document.getElementById('note-time-input').value = '';
             document.getElementById('note-form-heading').innerHTML = `<i class="fa-solid fa-plus-circle"></i> เพิ่มโน้ตใหม่ให้วิชานี้`;
             document.getElementById('btn-save-note').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> บันทึกโน้ต`;
             document.getElementById('btn-cancel-edit-note').classList.add('hidden');
@@ -2937,6 +3174,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             if (note.type !== 'permanent') {
                 document.getElementById('note-date-input').value = note.date || '';
             }
+            document.getElementById('note-time-input').value = note.time || '';
+            setRemindValue('note', note.remind);
             document.getElementById('note-text-input').value = note.text;
             document.getElementById('note-form-heading').innerHTML = `<i class="fa-solid fa-pen"></i> แก้ไขโน้ต`;
             document.getElementById('btn-save-note').innerHTML = `<i class="fa-solid fa-check"></i> อัปเดตโน้ต`;
@@ -2952,6 +3191,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             const type = document.getElementById('note-type-input').value;
             const text = document.getElementById('note-text-input').value.trim();
             const date = type === 'permanent' ? '' : document.getElementById('note-date-input').value;
+            const time = (type === 'homework' || type === 'announcement') ? (document.getElementById('note-time-input').value || '') : '';
 
             if (!text) {
                 showToast('กรุณากรอกรายละเอียดโน้ตหรือข้อความ', 'error');
@@ -2959,6 +3199,15 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             }
             if (type !== 'permanent' && !isValidISO(date)) {
                 showToast('กรุณาเลือกวันที่ให้ถูกต้อง', 'error');
+                return;
+            }
+            if (time && !TIME_RE.test(time)) {
+                showToast('รูปแบบเวลาไม่ถูกต้อง', 'error');
+                return;
+            }
+            const remind = (type === 'homework' || type === 'announcement') ? getRemindValue('note') : null;
+            if (remind === undefined) {
+                showToast('ค่าเวลาแจ้งเตือนแบบกำหนดเองไม่ถูกต้อง (สูงสุด 30 วัน)', 'error');
                 return;
             }
 
@@ -2991,6 +3240,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         type,
                         text,
                         date,
+                        time,
+                        remind,
                         done: (type === 'permanent' || type === 'cancel') ? false : Boolean(course.notes[idx].done)
                     };
                     showToast('อัปเดตโน้ตเรียบร้อยแล้ว', 'success');
@@ -3001,6 +3252,8 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     type,
                     text,
                     date,
+                    time,
+                    remind,
                     done: false
                 });
                 showToast('เพิ่มโน้ตเรียบร้อยแล้ว', 'success');
@@ -3053,7 +3306,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             const permNotes = notes.filter(n => n.type === 'permanent');
             const datedNotes = notes
                 .filter(n => n.type !== 'permanent')
-                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                .sort((a, b) => noteSortKey(a).localeCompare(noteSortKey(b)));
 
             document.getElementById('perm-notes-count').innerText = permNotes.length;
             document.getElementById('dated-notes-count').innerText = datedNotes.length;
@@ -3099,7 +3352,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${meta.badgeClass}">
                                             <i class="fa-solid ${meta.icon} mr-1"></i>${meta.label}
                                         </span>
-                                        <span class="text-[11px] font-mono text-slate-300">${dayName} ${formatThaiShortDate(n.date)}</span>
+                                        <span class="text-[11px] font-mono text-slate-300">${dayName} ${formatThaiShortDate(n.date)}${n.time ? ` <i class="fa-regular fa-clock text-amber-300 ml-1"></i> ${n.time} น.` : ''}${n.remind != null ? ` <i class="fa-solid fa-bell text-amber-400 ml-1.5" title="${escapeHTML(remindLabel(n.remind))}"></i>` : ''}</span>
                                         ${isInCurrentWeek ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">สัปดาห์นี้</span>` : ''}
                                     </div>
                                     <p class="text-xs sm:text-sm ${n.done ? 'line-through text-slate-400' : 'text-slate-100'} break-words">${escapeHTML(n.text)}</p>
@@ -3361,6 +3614,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 lastActiveNextSessionKey = nxtKey;
 
                 renderWeeklyTaskSummary(ctx);
+                renderUniDayBanner(ctx);
                 renderDayPills(ctx.day);
                 renderBottomNav();
                 renderCreditSummary();
@@ -3816,11 +4070,11 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                             const meta = NOTE_TYPES[wt.type] || NOTE_TYPES.homework;
                             return `
                                 <span onclick="event.stopPropagation(); toggleCourseNoteDone('${sess.courseId}', '${wt.id}')"
-                                    title="คลิกเพื่อสลับสถานะเสร็จสิ้น (${formatThaiShortDate(wt.date)})"
+                                    title="คลิกเพื่อสลับสถานะเสร็จสิ้น (${formatThaiShortDate(wt.date)}${wt.time ? ' ' + wt.time + ' น.' : ''})"
                                     class="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-lg border cursor-pointer transition-all max-w-full ${wt.done ? 'bg-slate-800/60 border-slate-700 text-slate-400 line-through' : meta.badgeClass}">
                                     <i class="fa-solid ${wt.done ? 'fa-square-check text-emerald-400' : meta.icon} text-[10px] shrink-0"></i>
                                     <span class="truncate">${escapeHTML(wt.text)}</span>
-                                    <span class="text-[9px] opacity-75 shrink-0">(${formatThaiShortDate(wt.date)})</span>
+                                    <span class="text-[9px] opacity-75 shrink-0">(${formatThaiShortDate(wt.date)}${wt.time ? ' ' + wt.time : ''})</span>
                                 </span>
                             `;
                         }).join('')}
@@ -4844,6 +5098,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 const payload = {
                     version: 5,
                     examPeriods: typeof examPeriods !== 'undefined' ? examPeriods : { midterm: null, final: null },
+                    uniNotices: Array.isArray(uniNotices) ? uniNotices : [],
                     taskStats: sanitizeTaskStats(taskStats),
                     exportedAt: new Date().toISOString(),
                     colorCategories: Array.isArray(colorCategories) ? colorCategories : [],
@@ -4888,6 +5143,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         throw new Error('Invalid format');
                     }
                     if (parsed && !Array.isArray(parsed) && parsed.examPeriods) { examPeriods = sanitizeExamPeriods(parsed.examPeriods); saveExamPeriodsToStorage(); }
+                    if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.uniNotices)) { uniNotices = sanitizeUniNotices(parsed.uniNotices); saveUniNoticesToStorage(); }
                     if (parsed && !Array.isArray(parsed) && parsed.taskStats) {
                         taskStats = sanitizeTaskStats(parsed.taskStats);
                         saveTaskStatsToStorage();
@@ -4936,7 +5192,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 .replace(/'/g, '&#039;');
         }
 
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', duration = 4500) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
 
@@ -4958,7 +5214,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 4500);
+            }, duration);
         }
     
         // =====================================================
@@ -4971,6 +5227,13 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
         };
         const HEX_RE = /^#[0-9a-fA-F]{6}$/, ID_RE = /^[\w-]{1,64}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
         let examPeriods = { midterm: null, final: null };
+        const STORAGE_UNI_NOTICES_KEY = 'smart_class_uni_notices_v1';
+        const UNI_KINDS = {
+            holiday:  { label: 'วันหยุด',   icon: 'fa-umbrella-beach', badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+            academic: { label: 'วิชาการ',   icon: 'fa-graduation-cap', badgeClass: 'bg-violet-500/20 text-violet-300 border-violet-500/40' },
+            other:    { label: 'ประกาศอื่นๆ', icon: 'fa-bullhorn',       badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' }
+        };
+        let uniNotices = [];
         let examViewType = 'midterm';
         let currentExamWeek = null;
         let examMode = false;
@@ -4999,11 +5262,15 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             if (!text) return null;
             const date = type === 'permanent' ? '' : (isValidISO(n.date) ? n.date : '');
             if (type !== 'permanent' && !date) return null;
+            const time = (type === 'homework' || type === 'announcement') && TIME_RE.test(n.time) ? n.time : '';
+            const remind = (type === 'homework' || type === 'announcement') ? sanitizeRemind(n.remind) : null;
             return {
-                id: ID_RE.test(n.id) ? n.id : 'n_' + Date.now() + Math.random().toString(36).slice(2, 6),
+                id: validId(n.id) ? n.id : 'n_' + Date.now() + Math.random().toString(36).slice(2, 6),
                 type,
                 text,
                 date,
+                time,
+                remind,
                 done: type === 'homework' || type === 'announcement' ? Boolean(n.done) : false
             };
         }
@@ -5015,10 +5282,10 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             const name = str(c.name).trim();
             if (!name) return null;
             return {
-                id: ID_RE.test(c.id) ? c.id : 'c_' + Date.now() + Math.random().toString(36).slice(2, 7),
+                id: validId(c.id) ? c.id : 'c_' + Date.now() + Math.random().toString(36).slice(2, 7),
                 day, start: c.start, end: c.end,
                 code: str(c.code, 30).trim(), section: str(c.section, 30).trim(), name, room: str(c.room, 80).trim(), teacher: str(c.teacher, 80).trim(),
-                colorId: ID_RE.test(c.colorId) ? c.colorId : '',
+                colorId: validId(c.colorId) ? c.colorId : '',
                 specialType: ['lab', 'multi'].includes(c.specialType) ? c.specialType : 'normal',
                 labWeeks: Array.isArray(c.labWeeks) ? c.labWeeks.slice(0, 25).map(w => ({ date: isValidISO(w && w.date) ? w.date : '', room: str(w && w.room, 80).trim() })) : [],
                 fallbackRoom: str(c.fallbackRoom, 80).trim(),
@@ -5030,7 +5297,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             };
         }
         function sanitizeColor(c) {
-            if (!c || !ID_RE.test(c.id)) return null;
+            if (!c || !validId(c.id)) return null;
             return { id: c.id, hex: HEX_RE.test(c.hex) ? c.hex : '#38bdf8', label: str(c.label, 40).trim() || 'ไม่มีชื่อ' };
         }
         function sanitizeExamPeriods(o) {
@@ -5042,11 +5309,401 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
             return out;
         }
         function saveExamPeriodsToStorage() { try { localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods)); } catch (e) { showToast('ไม่สามารถบันทึกช่วงสอบได้', 'error'); } triggerDebouncedCloudSync(); }
+        // ---------- ID + reminder helpers ----------
+        function validId(v) { return typeof v === 'string' && ID_RE.test(v); }
+        const MAX_REMIND_MIN = 43200; // 30 days
+        function sanitizeRemind(v) {
+            return (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_REMIND_MIN) ? v : null;
+        }
+        const REMIND_PRESETS = [['', 'ไม่แจ้งเตือน'], ['0', 'ตอนถึงเวลา'], ['10', 'ก่อน 10 นาที'], ['30', 'ก่อน 30 นาที'], ['60', 'ก่อน 1 ชั่วโมง'], ['180', 'ก่อน 3 ชั่วโมง'], ['720', 'ก่อน 12 ชั่วโมง'], ['1440', 'ก่อน 1 วัน'], ['2880', 'ก่อน 2 วัน'], ['10080', 'ก่อน 1 สัปดาห์'], ['custom', 'กำหนดเอง...']];
+        function remindLabel(v) {
+            if (v === null || v === undefined) return 'ไม่แจ้งเตือน';
+            const p = REMIND_PRESETS.find(x => x[0] === String(v));
+            if (p) return p[1];
+            return 'ก่อน ' + humanizeMinutes(v);
+        }
+        function humanizeMinutes(m) {
+            m = Math.max(0, Math.round(m));
+            if (m < 1) return 'ไม่ถึง 1 นาที';
+            if (m < 60) return m + ' นาที';
+            if (m < 1440) { const h = Math.floor(m / 60), r = m % 60; return h + ' ชั่วโมง' + (r ? ' ' + r + ' นาที' : ''); }
+            const d = Math.floor(m / 1440), r = Math.round((m % 1440) / 60);
+            return d + ' วัน' + (r ? ' ' + r + ' ชั่วโมง' : '');
+        }
+        function remindControlHTML(p) {
+            const opts = REMIND_PRESETS.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+            const cls = 'bg-slate-800 border border-slate-600 focus:border-amber-400 rounded-lg px-2 py-1.5 text-xs text-white outline-none';
+            return `<div class="flex flex-wrap items-center gap-1.5">
+                <select id="${p}-remind-sel" onchange="onRemindSelChange('${p}')" class="${cls}">${opts}</select>
+                <span id="${p}-remind-custom" class="hidden items-center gap-1.5">
+                    <input type="number" id="${p}-remind-num" min="1" max="999" value="1" class="${cls} w-20 font-mono">
+                    <select id="${p}-remind-unit" class="${cls}"><option value="1">นาที</option><option value="60">ชั่วโมง</option><option value="1440">วัน</option></select>
+                    <span class="text-[11px] text-slate-400">ก่อนถึงเวลา</span>
+                </span>
+            </div>`;
+        }
+        function ensureRemindControls() {
+            [['note-remind-ctl', 'note'], ['un-remind-ctl', 'un'], ['rs-task-ctl', 'rs-task'], ['rs-uni-ctl', 'rs-uni']].forEach(([id, p]) => {
+                const el = document.getElementById(id);
+                if (el && !el.firstChild) el.innerHTML = remindControlHTML(p);
+            });
+        }
+        function onRemindSelChange(p) {
+            const custom = document.getElementById(p + '-remind-custom');
+            const isCustom = document.getElementById(p + '-remind-sel').value === 'custom';
+            custom.classList.toggle('hidden', !isCustom);
+            custom.classList.toggle('flex', isCustom);
+        }
+        // returns number (minutes), null (none) or undefined (invalid custom value)
+        function getRemindValue(p) {
+            const sel = document.getElementById(p + '-remind-sel');
+            if (!sel) return null;
+            if (sel.value === '') return null;
+            if (sel.value === 'custom') {
+                const n = Number(document.getElementById(p + '-remind-num').value);
+                const v = Math.round(n * Number(document.getElementById(p + '-remind-unit').value));
+                return (n > 0 && v >= 1 && v <= MAX_REMIND_MIN) ? v : undefined;
+            }
+            return Number(sel.value);
+        }
+        function setRemindValue(p, v) {
+            ensureRemindControls();
+            const sel = document.getElementById(p + '-remind-sel');
+            const num = document.getElementById(p + '-remind-num');
+            const unit = document.getElementById(p + '-remind-unit');
+            v = sanitizeRemind(v);
+            if (v === null) sel.value = '';
+            else if (REMIND_PRESETS.some(x => x[0] === String(v))) sel.value = String(v);
+            else {
+                sel.value = 'custom';
+                if (v % 1440 === 0) { num.value = v / 1440; unit.value = '1440'; }
+                else if (v % 60 === 0) { num.value = v / 60; unit.value = '60'; }
+                else { num.value = v; unit.value = '1'; }
+            }
+            onRemindSelChange(p);
+        }
+
+        // ---------- Reminder preferences (per device) ----------
+        const STORAGE_REMINDER_PREFS_KEY = 'smart_class_reminder_prefs_v1';
+        const STORAGE_REMINDER_FIRED_KEY = 'smart_class_reminders_fired_v1';
+        let reminderPrefs = { enabled: true, taskLead: 60, uniLead: 1440 };
+        function loadReminderPrefs() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_REMINDER_PREFS_KEY) || 'null');
+                if (raw && typeof raw === 'object') {
+                    reminderPrefs = {
+                        enabled: raw.enabled !== false,
+                        taskLead: 'taskLead' in raw ? sanitizeRemind(raw.taskLead) : 60,
+                        uniLead: 'uniLead' in raw ? sanitizeRemind(raw.uniLead) : 1440
+                    };
+                }
+            } catch (e) {}
+        }
+        function reminderPermissionText() {
+            if (!('Notification' in window)) return 'เบราว์เซอร์ไม่รองรับ';
+            return { granted: 'อนุญาตแล้ว', denied: 'ถูกบล็อก (แก้ที่ตั้งค่าเบราว์เซอร์)', default: 'ยังไม่ได้อนุญาต' }[Notification.permission] || '-';
+        }
+        function openReminderSettings() {
+            ensureRemindControls();
+            document.getElementById('rs-enabled').checked = !!reminderPrefs.enabled;
+            setRemindValue('rs-task', reminderPrefs.taskLead);
+            setRemindValue('rs-uni', reminderPrefs.uniLead);
+            document.getElementById('rs-perm-status').innerText = reminderPermissionText();
+            const m = document.getElementById('reminder-settings-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            document.body.classList.add('modal-active');
+        }
+        function closeReminderSettings() {
+            const m = document.getElementById('reminder-settings-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            document.body.classList.remove('modal-active');
+        }
+        function saveReminderSettings() {
+            const t = getRemindValue('rs-task'), u = getRemindValue('rs-uni');
+            if (t === undefined || u === undefined) { showToast('ค่าเวลาแจ้งเตือนแบบกำหนดเองไม่ถูกต้อง (สูงสุด 30 วัน)', 'error'); return; }
+            reminderPrefs = { enabled: document.getElementById('rs-enabled').checked, taskLead: t, uniLead: u };
+            try { localStorage.setItem(STORAGE_REMINDER_PREFS_KEY, JSON.stringify(reminderPrefs)); } catch (e) {}
+            closeReminderSettings();
+            showToast('บันทึกการตั้งค่าแจ้งเตือนแล้ว', 'success');
+            if (reminderPrefs.enabled && 'Notification' in window && Notification.permission === 'default') requestReminderPermission();
+            checkReminders();
+        }
+        async function requestReminderPermission() {
+            if (!('Notification' in window)) { showToast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน', 'error'); return; }
+            try { await Notification.requestPermission(); } catch (e) {}
+            const el = document.getElementById('rs-perm-status');
+            if (el) el.innerText = reminderPermissionText();
+            showToast('สถานะการแจ้งเตือน: ' + reminderPermissionText(), Notification.permission === 'granted' ? 'success' : 'info');
+        }
+        async function notifyBrowser(title, body, tag) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            try {
+                const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+                if (reg && reg.showNotification) { await reg.showNotification(title, { body, tag, icon: './icon-192.png', badge: './icon-192.png' }); return; }
+            } catch (e) {}
+            try { new Notification(title, { body, tag, icon: './icon-192.png' }); } catch (e) {}
+        }
+        function sendTestReminder() {
+            showToast('⏰ ทดสอบแจ้งเตือน: ระบบทำงานปกติ', 'info', 6000);
+            notifyBrowser('⏰ ทดสอบแจ้งเตือน', 'ระบบแจ้งเตือนของตารางเรียนทำงานปกติ', 'test-reminder');
+        }
+        function loadFiredReminders() { try { const o = JSON.parse(localStorage.getItem(STORAGE_REMINDER_FIRED_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+        function dueDateTime(dateIso, time) {
+            const d = parseISODateLocal(dateIso);
+            if (!d) return null;
+            const [h, m] = (TIME_RE.test(time) ? time : '08:00').split(':').map(Number);
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, 0, 0).getTime();
+        }
+        function collectReminderCandidates() {
+            const out = [];
+            scheduleData.forEach(course => getCourseNotes(course).forEach(n => {
+                if (!n || (n.type !== 'homework' && n.type !== 'announcement') || n.done || !n.date) return;
+                const lead = sanitizeRemind(n.remind);
+                if (lead === null) return;
+                const dueAt = dueDateTime(n.date, n.time);
+                if (dueAt === null) return;
+                out.push({
+                    key: `n:${n.id}|${n.date}|${n.time || ''}|${lead}`,
+                    dueAt, fireAt: dueAt - lead * 60000,
+                    label: n.type === 'homework' ? 'ส่งงาน' : 'ประกาศ',
+                    body: `${[course.code, course.name].filter(Boolean).join(' ')}: ${n.text}`
+                });
+            }));
+            uniNotices.forEach(u => {
+                const lead = sanitizeRemind(u.remind);
+                if (lead === null) return;
+                const dueAt = dueDateTime(u.date, u.time);
+                if (dueAt === null) return;
+                out.push({
+                    key: `u:${u.id}|${u.date}|${u.time || ''}|${lead}`,
+                    dueAt, fireAt: dueAt - lead * 60000,
+                    label: 'ประกาศมหาวิทยาลัย (' + ((UNI_KINDS[u.kind] || UNI_KINDS.other).label) + ')',
+                    body: u.text
+                });
+            });
+            return out;
+        }
+        function checkReminders() {
+            try {
+                if (!reminderPrefs.enabled || isSimulated) return;
+                if (!Array.isArray(scheduleData)) return;
+                const now = Date.now();
+                const cands = collectReminderCandidates();
+                const fired = loadFiredReminders();
+                const next = {};
+                let changed = false;
+                cands.forEach(c => {
+                    if (fired[c.key]) { next[c.key] = fired[c.key]; return; }
+                    // fire once the lead time is reached; skip anything more than 1 hour past due (stale)
+                    if (now >= c.fireAt && now <= c.dueAt + 3600000) {
+                        const mins = Math.round((c.dueAt - now) / 60000);
+                        const when = mins <= 0 ? 'ถึงเวลาแล้ว' : 'อีก ' + humanizeMinutes(mins);
+                        const title = `⏰ ${c.label} ${when}`;
+                        showToast(`${title}: ${c.body}`, 'info', 9000);
+                        notifyBrowser(title, c.body, c.key);
+                        next[c.key] = now; changed = true;
+                    }
+                });
+                if (changed || Object.keys(next).length !== Object.keys(fired).length) {
+                    try { localStorage.setItem(STORAGE_REMINDER_FIRED_KEY, JSON.stringify(next)); } catch (e) {}
+                }
+            } catch (err) { console.warn('checkReminders failed:', err); }
+        }
+
+        function sanitizeUniNotice(n) {
+            if (!n || typeof n !== 'object') return null;
+            const text = str(n.text, 300).trim();
+            if (!text || !isValidISO(n.date)) return null;
+            const endDate = (isValidISO(n.endDate) && n.endDate > n.date && (parseISODateLocal(n.endDate) - parseISODateLocal(n.date)) / 864e5 <= 120) ? n.endDate : '';
+            return {
+                id: validId(n.id) ? n.id : 'u_' + Date.now() + Math.random().toString(36).slice(2, 6),
+                kind: UNI_KINDS[n.kind] ? n.kind : 'other',
+                text,
+                date: n.date,
+                endDate,
+                time: (!endDate && TIME_RE.test(n.time)) ? n.time : '',
+                cancelClasses: Boolean(n.cancelClasses),
+                remind: sanitizeRemind(n.remind)
+            };
+        }
+        function sanitizeUniNotices(arr) {
+            return Array.isArray(arr) ? arr.slice(0, 300).map(sanitizeUniNotice).filter(Boolean) : [];
+        }
+        function saveUniNoticesToStorage() {
+            try { localStorage.setItem(STORAGE_UNI_NOTICES_KEY, JSON.stringify(uniNotices)); } catch (e) { showToast('ไม่สามารถบันทึกประกาศมหาวิทยาลัยได้', 'error'); }
+            triggerDebouncedCloudSync();
+        }
+        function uniNoticeLastDate(u) { return u.endDate || u.date; }
+        function uniNoticeCoversDate(u, iso) { return iso >= u.date && iso <= uniNoticeLastDate(u); }
+        function uniNoticeOverlaps(u, a, b) { return u.date <= b && uniNoticeLastDate(u) >= a; }
+        function uniNoticeDateLabel(u) {
+            if (u.endDate) return `${formatThaiShortDate(u.date)} – ${formatThaiShortDate(u.endDate)}`;
+            const d = parseISODateLocal(u.date);
+            return `${d ? getDayName(d.getDay()) + ' ' : ''}${formatThaiShortDate(u.date)}${u.time ? ' · ' + u.time + ' น.' : ''}`;
+        }
+
+        let activeUniKind = 'holiday';
+        function openUniNoticeModal(editId) {
+            const modal = document.getElementById('uni-notice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('modal-active');
+            resetUniNoticeForm();
+            renderUniNoticeList();
+            if (typeof editId === 'string' && editId) editUniNotice(editId);
+        }
+        function closeUniNoticeModal() {
+            const modal = document.getElementById('uni-notice-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('modal-active');
+            updateTick(true);
+        }
+        function selectUniKind(kind) {
+            if (!UNI_KINDS[kind]) kind = 'other';
+            activeUniKind = kind;
+            document.getElementById('un-kind-input').value = kind;
+            const cc = document.getElementById('un-cancel-classes');
+            if (cc && !document.getElementById('un-edit-id').value) cc.checked = (kind === 'holiday');
+            Object.keys(UNI_KINDS).forEach(k => {
+                const btn = document.getElementById('un-kind-btn-' + k);
+                if (!btn) return;
+                btn.className = k === kind
+                    ? 'p-2.5 rounded-xl border-2 border-violet-400 bg-slate-900 text-left flex flex-col gap-1 shadow'
+                    : 'p-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-900 text-left flex flex-col gap-1 opacity-75 hover:opacity-100';
+            });
+        }
+        function resetUniNoticeForm() {
+            ensureRemindControls();
+            setRemindValue('un', reminderPrefs.uniLead);
+            document.getElementById('un-edit-id').value = '';
+            document.getElementById('un-text-input').value = '';
+            document.getElementById('un-date-input').value = getCurrentContextTime().isoDate;
+            document.getElementById('un-end-input').value = '';
+            document.getElementById('un-time-input').value = '';
+            document.getElementById('un-form-heading').innerHTML = '<i class="fa-solid fa-plus-circle"></i> เพิ่มประกาศใหม่';
+            document.getElementById('un-save-btn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกประกาศ';
+            document.getElementById('un-cancel-edit').classList.add('hidden');
+            selectUniKind('holiday');
+        }
+        function editUniNotice(id) {
+            const u = uniNotices.find(x => x.id === id);
+            if (!u) return;
+            document.getElementById('un-edit-id').value = u.id;
+            selectUniKind(u.kind);
+            document.getElementById('un-date-input').value = u.date;
+            document.getElementById('un-end-input').value = u.endDate || '';
+            document.getElementById('un-time-input').value = u.time || '';
+            document.getElementById('un-text-input').value = u.text;
+            document.getElementById('un-cancel-classes').checked = !!u.cancelClasses;
+            setRemindValue('un', u.remind);
+            document.getElementById('un-form-heading').innerHTML = '<i class="fa-solid fa-pen"></i> แก้ไขประกาศ';
+            document.getElementById('un-save-btn').innerHTML = '<i class="fa-solid fa-check"></i> อัปเดตประกาศ';
+            document.getElementById('un-cancel-edit').classList.remove('hidden');
+        }
+        function saveUniNotice() {
+            const editId = document.getElementById('un-edit-id').value;
+            const text = document.getElementById('un-text-input').value.trim();
+            const date = document.getElementById('un-date-input').value;
+            const endDate = document.getElementById('un-end-input').value;
+            const time = document.getElementById('un-time-input').value;
+            const remindVal = getRemindValue('un');
+            if (remindVal === undefined) { showToast('ค่าเวลาแจ้งเตือนแบบกำหนดเองไม่ถูกต้อง (สูงสุด 30 วัน)', 'error'); return; }
+            if (!text) { showToast('กรุณากรอกรายละเอียดประกาศ', 'error'); return; }
+            if (!isValidISO(date)) { showToast('กรุณาเลือกวันที่ให้ถูกต้อง', 'error'); return; }
+            if (endDate && (!isValidISO(endDate) || endDate < date)) { showToast('"ถึงวันที่" ต้องไม่ก่อนวันที่เริ่ม', 'error'); return; }
+            if (endDate && endDate !== date && time) { showToast('ประกาศหลายวันไม่ต้องใส่เวลา (ล้างเวลา หรือเว้นวันสิ้นสุดไว้)', 'error'); return; }
+            const rec = sanitizeUniNotice({
+                id: editId || ('u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                kind: activeUniKind, text, date, endDate: endDate === date ? '' : endDate, time,
+                cancelClasses: document.getElementById('un-cancel-classes').checked,
+                remind: remindVal
+            });
+            if (!rec) { showToast('ข้อมูลประกาศไม่ถูกต้อง', 'error'); return; }
+            if (editId) {
+                const idx = uniNotices.findIndex(x => x.id === editId);
+                if (idx !== -1) uniNotices[idx] = rec; else uniNotices.push(rec);
+                showToast('อัปเดตประกาศเรียบร้อยแล้ว', 'success');
+            } else {
+                uniNotices.push(rec);
+                showToast('เพิ่มประกาศมหาวิทยาลัยเรียบร้อยแล้ว', 'success');
+            }
+            saveUniNoticesToStorage();
+            resetUniNoticeForm();
+            renderUniNoticeList();
+            updateTick(true);
+        }
+        function deleteUniNotice(id) {
+            uniNotices = uniNotices.filter(x => x.id !== id);
+            saveUniNoticesToStorage();
+            if (!document.getElementById('uni-notice-modal').classList.contains('hidden')) {
+                if (document.getElementById('un-edit-id').value === id) resetUniNoticeForm();
+                renderUniNoticeList();
+            }
+            updateTick(true);
+            showToast('ลบประกาศเรียบร้อยแล้ว', 'info');
+        }
+        function uniNoticeRowHTML(u, today) {
+            const m = UNI_KINDS[u.kind] || UNI_KINDS.other;
+            const active = uniNoticeCoversDate(u, today);
+            return `
+                <div class="bg-slate-800/80 border ${active ? 'border-violet-500/50' : 'border-slate-700/80'} rounded-xl p-3 flex items-start justify-between gap-2">
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${m.badgeClass}"><i class="fa-solid ${m.icon} mr-1"></i>${m.label}</span>
+                            <span class="text-[11px] font-mono text-slate-300">${escapeHTML(uniNoticeDateLabel(u))}</span>
+                            ${active ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500 text-slate-950 font-bold">กำลังมีผล</span>' : ''}
+                            ${u.cancelClasses ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold">งดคลาส</span>' : ''}
+                            ${u.remind != null ? `<i class="fa-solid fa-bell text-violet-300 text-[10px]" title="${escapeHTML(remindLabel(u.remind))}"></i>` : ''}
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-100 break-words">${escapeHTML(u.text)}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editUniNotice('${u.id}')" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-700 text-amber-400 text-xs flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" onclick="deleteUniNotice('${u.id}')" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-950 text-rose-400 text-xs flex items-center justify-center"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>`;
+        }
+        function renderUniNoticeList() {
+            const today = getCurrentContextTime().isoDate;
+            const sorted = uniNotices.slice().sort((a, b) => (a.date + ' ' + (a.time || '')).localeCompare(b.date + ' ' + (b.time || '')));
+            const upcoming = sorted.filter(u => uniNoticeLastDate(u) >= today);
+            const past = sorted.filter(u => uniNoticeLastDate(u) < today).reverse();
+            document.getElementById('un-upcoming-count').innerText = upcoming.length;
+            document.getElementById('un-past-count').innerText = past.length;
+            const empty = (t) => `<div class="text-xs text-slate-500 bg-slate-900/40 rounded-xl p-3 text-center border border-dashed border-slate-800">${t}</div>`;
+            document.getElementById('un-upcoming-list').innerHTML = upcoming.length ? upcoming.map(u => uniNoticeRowHTML(u, today)).join('') : empty('ยังไม่มีประกาศจากมหาวิทยาลัย');
+            document.getElementById('un-past-list').innerHTML = past.length ? past.map(u => uniNoticeRowHTML(u, today)).join('') : empty('ไม่มีรายการที่ผ่านไปแล้ว');
+        }
+        function renderUniDayBanner(ctx) {
+            const el = document.getElementById('uni-day-banner');
+            if (!el) return;
+            if (pageMode !== 'class' || viewMode !== 'daily') { el.classList.add('hidden'); el.innerHTML = ''; return; }
+            const iso = dateOfWeekday(ctx.isoDate, selectedDayTab);
+            const items = uniNotices.filter(u => uniNoticeCoversDate(u, iso)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+            if (!items.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+            el.classList.remove('hidden');
+            el.innerHTML = items.map(u => {
+                const m = UNI_KINDS[u.kind] || UNI_KINDS.other;
+                return `<div class="rounded-xl border border-violet-500/40 bg-violet-950/25 px-3 py-2.5 flex items-start gap-2.5">
+                    <i class="fa-solid fa-building-columns text-violet-400 mt-0.5 shrink-0"></i>
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${m.badgeClass}"><i class="fa-solid ${m.icon} mr-1"></i>${m.label}</span>
+                            <span class="text-[11px] text-violet-200 font-mono">${escapeHTML(uniNoticeDateLabel(u))}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-100 break-words">${escapeHTML(u.text)}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
         function postLoadSanitize() {
             const cols = (Array.isArray(colorCategories) ? colorCategories : []).map(sanitizeColor).filter(Boolean);
             colorCategories = cols.length ? cols : JSON.parse(JSON.stringify(DEFAULT_COLOR_CATEGORIES));
             scheduleData = scheduleData.map(sanitizeCourse).filter(Boolean);
             try { examPeriods = sanitizeExamPeriods(JSON.parse(localStorage.getItem(STORAGE_EXAMS_KEY) || 'null')); } catch (e) { examPeriods = sanitizeExamPeriods(null); }
+            try { uniNotices = sanitizeUniNotices(JSON.parse(localStorage.getItem(STORAGE_UNI_NOTICES_KEY) || '[]')); } catch (e) { uniNotices = []; }
             if (reconcileExams()) saveScheduleToStorage();
         }
 
@@ -6050,6 +6707,10 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     examPeriods = sanitizeExamPeriods(data.examPeriods);
                     localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods));
                 }
+                if (Array.isArray(data.uniNotices)) {
+                    uniNotices = sanitizeUniNotices(data.uniNotices);
+                    localStorage.setItem(STORAGE_UNI_NOTICES_KEY, JSON.stringify(uniNotices));
+                }
                 if (data.prefs && typeof data.prefs === 'object') {
                     if (data.prefs.weeklyLayoutMode) weeklyLayoutMode = data.prefs.weeklyLayoutMode;
                     if (typeof data.prefs.showWeekend === 'boolean') showWeekend = data.prefs.showWeekend;
@@ -6099,6 +6760,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     scheduleData: Array.isArray(scheduleData) ? scheduleData : [],
                     colorCategories: Array.isArray(colorCategories) ? colorCategories : [],
                     examPeriods: typeof examPeriods !== 'undefined' ? examPeriods : { midterm: null, final: null },
+                    uniNotices: Array.isArray(uniNotices) ? uniNotices : [],
                     prefs: {
                         weeklyLayoutMode: weeklyLayoutMode,
                         showWeekend: showWeekend
@@ -6258,6 +6920,14 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                     examPeriods = sanitizeExamPeriods(cloudData.examPeriods);
                 }
 
+                // 3.5 รวมประกาศมหาวิทยาลัย (รวมตาม id)
+                if (Array.isArray(cloudData.uniNotices)) {
+                    const uMap = new Map();
+                    uniNotices.forEach(u => uMap.set(u.id, u));
+                    sanitizeUniNotices(cloudData.uniNotices).forEach(u => { if (!uMap.has(u.id)) uMap.set(u.id, u); });
+                    uniNotices = Array.from(uMap.values());
+                }
+
                 // 4. รวมสถิติงาน
                 if (cloudData.taskStats && typeof cloudData.taskStats === 'object') {
                     const cloudStats = sanitizeTaskStats(cloudData.taskStats);
@@ -6281,6 +6951,7 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                 localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(scheduleData));
                 localStorage.setItem(STORAGE_COLORS_KEY, JSON.stringify(colorCategories));
                 localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(examPeriods));
+                localStorage.setItem(STORAGE_UNI_NOTICES_KEY, JSON.stringify(uniNotices));
                 localStorage.setItem(STORAGE_TASK_STATS_KEY, JSON.stringify(taskStats));
 
                 postLoadSanitize();
@@ -7040,17 +7711,17 @@ html.festive-theme-active #festive-peeker-layer.is-peeking .festive-peeker-img {
                         fullTitle: `[${tag}] ${titleBase}${secSuffix}: ${note.text || ''}`,
                         dateIso: note.date,
                         dayLabel: `กำหนดส่ง: วัน${DAY_NAMES_THAI[dayNum]}ที่ ${formatThaiShortDate(note.date)}`,
-                        start: '09:00',
-                        end: '10:00',
-                        time: 'ตลอดวัน (กำหนดส่ง)',
+                        start: note.time ? minutesToHHMM(Math.max(0, timeToMinutes(note.time) - 30)) : '09:00',
+                        end: note.time ? minutesToHHMM(Math.max(timeToMinutes(note.time), Math.max(0, timeToMinutes(note.time) - 30) + 15)) : '10:00',
+                        time: note.time ? `${note.time} น. (กำหนดส่ง)` : 'ตลอดวัน (กำหนดส่ง)',
                         room: c.room ? `ห้องเรียน ${c.room}` : '',
                         isExam: false,
                         isTask: true,
                         roomMissing: false,
                         teacher: c.teacher || '',
-                        description: `รายการ ${tag}: ${note.text || ''}\nวิชา: ${titleBase}${sec ? ' (' + sec + ')' : ''}`,
+                        description: `รายการ ${tag}: ${note.text || ''}${note.time ? '\nกำหนดส่งเวลา: ' + note.time + ' น.' : ''}\nวิชา: ${titleBase}${sec ? ' (' + sec + ')' : ''}`,
                         rrule: '',
-                        isAllDay: true,
+                        isAllDay: !note.time,
                         checked: true
                     });
                 });
