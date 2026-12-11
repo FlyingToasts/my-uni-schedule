@@ -478,10 +478,65 @@
             color: transparent;
             animation: aiAuraFlow 4.2s linear infinite;
         }
+        /* Insights: animated digging worker (SVG scene, 1.6s loop: dig in -> pry -> lift -> throw soil -> repeat) */
+        .worker-stage {
+            width: 96px;
+            height: 80px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(245, 158, 11, 0.10);
+            border: 1px solid rgba(245, 158, 11, 0.30);
+            box-shadow: 0 0 32px -8px rgba(245, 158, 11, 0.40);
+        }
+        .worker-stage svg { display: block; width: 100%; height: 100%; }
+        .wk-body { transform-origin: 34px 60px; transform: rotate(5deg); animation: wkBody 1.6s ease-in-out infinite; }
+        .wk-tool { transform-origin: 36px 41px; transform: rotate(44deg); animation: wkTool 1.6s linear infinite; }
+        .wk-load { opacity: 0; animation: wkLoad 1.6s linear infinite; }
+        .wk-soil { opacity: 0; animation: wkSoil 1.6s linear infinite; }
+        .wk-dust { opacity: 0; transform-origin: 69px 74px; animation: wkDust 1.6s ease-out infinite; }
+        .wk-pile { transform-origin: 104px 76px; animation: wkPile 1.6s ease-out infinite; }
+        @keyframes wkBody {
+            0%, 100% { transform: rotate(5deg) translateY(1px); }
+            42% { transform: rotate(-4deg) translateY(-1px); }
+            54% { transform: rotate(-7deg) translateY(-1.5px); }
+            80% { transform: rotate(2deg) translateY(0); }
+        }
+        @keyframes wkTool {
+            0%   { transform: rotate(44deg);  animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+            8%   { transform: rotate(40deg);  animation-timing-function: ease-in-out; }
+            20%  { transform: rotate(28deg);  animation-timing-function: ease-in-out; }
+            42%  { transform: rotate(-20deg); animation-timing-function: ease-out; }
+            54%  { transform: rotate(-34deg); animation-timing-function: ease-in-out; }
+            62%  { transform: rotate(-26deg); animation-timing-function: ease-in-out; }
+            80%  { transform: rotate(14deg);  animation-timing-function: cubic-bezier(.55, 0, .9, .45); }
+            100% { transform: rotate(44deg); }
+        }
+        @keyframes wkLoad {
+            0%, 10% { opacity: 0; }
+            16%, 53% { opacity: 1; }
+            55%, 100% { opacity: 0; }
+        }
+        @keyframes wkSoil {
+            0%, 53% { opacity: 0; transform: translate(0, 0); }
+            54% { opacity: 1; transform: translate(0, 0); animation-timing-function: ease-out; }
+            70% { opacity: 1; transform: translate(var(--ax), var(--ay)); animation-timing-function: ease-in; }
+            92% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+            93%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+        }
+        @keyframes wkDust {
+            0% { opacity: 0.8; transform: scale(0.45); }
+            18% { opacity: 0; transform: scale(1.7); }
+            19%, 100% { opacity: 0; transform: scale(1.7); }
+        }
+        @keyframes wkPile {
+            0%, 88%, 100% { transform: scale(1, 1); }
+            94% { transform: scale(1.04, 1.09); }
+        }
         @media (prefers-reduced-motion: reduce) {
             .gear-spin,
             .gear-spin-reverse,
             .worker-dig-anim,
+            .wk-body, .wk-tool, .wk-load, .wk-soil, .wk-dust, .wk-pile,
             .ai-beta-aura,
             .ai-beta-aura::before,
             .ai-beta-aura-text {
@@ -1231,9 +1286,41 @@ button, a, [onclick], label, select, summary { -webkit-tap-highlight-color: tran
                 <div class="pointer-events-none absolute inset-0 opacity-30" style="background: radial-gradient(circle at 50% 42%, rgba(0, 245, 255, 0.14) 0%, rgba(139, 92, 246, 0.12) 28%, rgba(236, 72, 153, 0.08) 48%, transparent 72%);"></div>
 
                 <!-- Construction Icon (Animated) + Spinning Gears -->
-                <div class="relative z-10 w-28 h-24 flex items-center justify-center mb-6">
-                    <div class="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shadow-[0_0_32px_-8px_rgba(245,158,11,0.40)]">
-                        <i class="fa-solid fa-person-digging worker-dig-anim text-4xl text-amber-400"></i>
+                <div class="relative z-10 w-28 h-24 flex items-center justify-center mb-6" style="width:128px">
+                    <div class="worker-stage">
+<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="คนงานกำลังขุดดิน" preserveAspectRatio="xMidYMid meet">
+<defs><clipPath id="wk-clip"><rect x="0" y="0" width="120" height="77"/></clipPath></defs>
+<path d="M0 72 H120 V100 H0 Z" fill="#6b3410"/>
+<path d="M0 72 H120 V75.5 H0 Z" fill="#8f4f1c"/>
+<g fill="#4f2709" opacity=".6"><circle cx="14" cy="86" r="1.6"/><circle cx="30" cy="92" r="1.2"/><circle cx="52" cy="88" r="1.5"/><circle cx="96" cy="90" r="1.4"/><circle cx="112" cy="84" r="1.2"/></g>
+<ellipse cx="69" cy="75.5" rx="11.5" ry="3.4" fill="#2b1304"/>
+<g class="wk-pile"><path d="M89 76 Q103 49 119 76 Z" fill="#a85a1e"/><path d="M96 70 Q103 56 110 70 Q103 64 96 70 Z" fill="#c2762c" opacity=".75"/><circle cx="99" cy="69" r="1.3" fill="#7c3f12"/><circle cx="108" cy="71" r="1.1" fill="#7c3f12"/></g>
+<g clip-path="url(#wk-clip)">
+<g class="wk-body">
+<path d="M31 58 L29 74" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+<path d="M38 58 L42 74" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+<rect x="24.5" y="71.5" width="9" height="4" rx="1.8" fill="#1e293b"/>
+<rect x="39" y="71.5" width="9" height="4" rx="1.8" fill="#1e293b"/>
+<rect x="27" y="36" width="14" height="25" rx="5.5" fill="#f59e0b"/>
+<rect x="27" y="47" width="14" height="3" fill="#fef3c7" opacity=".9"/>
+<circle cx="34" cy="28" r="6.4" fill="#f5cfa5"/>
+<path d="M27 27.5 A7 7 0 0 1 41 27.5 Z" fill="#fbbf24"/>
+<rect x="25.5" y="26.5" width="17" height="2.6" rx="1.3" fill="#f59e0b"/>
+<rect x="33" y="21" width="2" height="4" rx="1" fill="#fde68a"/>
+<g class="wk-tool">
+<path d="M31 41 L77 41" stroke="#d3dbe6" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M28.5 38.6 L28.5 43.4" stroke="#d3dbe6" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M73 35.6 L83 35 Q89.5 41 83 47 L73 46.4 Q75.8 41 73 35.6 Z" fill="#94a3b8" stroke="#64748b" stroke-width=".9" stroke-linejoin="round"/>
+<ellipse cx="79" cy="33.6" rx="6.2" ry="3.4" fill="#b4651f" class="wk-load"/>
+<path d="M36 41 L52 41" stroke="#f59e0b" stroke-width="5.2" stroke-linecap="round"/>
+<circle cx="52.5" cy="41" r="2.7" fill="#f5cfa5"/>
+<circle cx="41" cy="41" r="2.4" fill="#f5cfa5"/>
+</g>
+</g>
+</g>
+<g class="wk-dust"><circle cx="63" cy="73" r="3.2" fill="#d6a46a"/><circle cx="69" cy="71" r="3.8" fill="#e2b77f"/><circle cx="76" cy="73" r="3" fill="#d6a46a"/></g>
+<circle class="wk-soil" cx="76" cy="13" r="2.3" fill="#b4651f" style="--ax:12px;--ay:-9px;--dx:26px;--dy:58px;animation-delay:0.0s"/><circle class="wk-soil" cx="77" cy="14" r="1.7" fill="#b4651f" style="--ax:16px;--ay:-4px;--dx:30px;--dy:57px;animation-delay:0.03s"/><circle class="wk-soil" cx="75" cy="12" r="1.5" fill="#b4651f" style="--ax:9px;--ay:-12px;--dx:22px;--dy:59px;animation-delay:0.06s"/><circle class="wk-soil" cx="77" cy="13" r="2.0" fill="#b4651f" style="--ax:14px;--ay:-7px;--dx:28px;--dy:56px;animation-delay:0.09s"/>
+</svg>
                     </div>
                     <i class="fa-solid fa-gear gear-spin text-2xl text-slate-300/90 absolute -top-1 -right-1 drop-shadow"></i>
                     <i class="fa-solid fa-gear gear-spin-reverse text-base text-amber-300/90 absolute bottom-1 right-0 drop-shadow"></i>
